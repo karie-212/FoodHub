@@ -1,0 +1,39 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: src/FoodHub.API/Dockerfile
+    ports:
+      - "8089:8080"
+    env_file: .env
+    environment:
+      ConnectionStrings__FoodHub: "Host=postgres;Port=5432;Database=foodhub_oosd;Username=postgres;Password=${DB_PASSWORD}"
+      Jwt__SecretKey: "${JWT_SECRET_KEY:?JWT_SECRET_KEY is required}"
+      ASPNETCORE_ENVIRONMENT: "${ASPNETCORE_ENVIRONMENT:-Development}"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: foodhub_oosd
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres_oosd_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d foodhub_oosd"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_oosd_data:

@@ -1,0 +1,64 @@
+name: FoodHub OOSD CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: foodhub
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_test_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore FoodHub.slnx
+
+      - name: Build solution
+        run: dotnet build FoodHub.slnx --no-restore --configuration Release
+
+      - name: Run Unit Tests (Domain, Application, Infrastructure)
+        run: >-
+          dotnet test FoodHub.slnx --no-build --configuration Release
+          --filter "FullyQualifiedName!~Integration"
+          --collect:"XPlat Code Coverage" --results-directory ./coverage/unit
+          --verbosity normal
+
+      - name: Run Integration Tests (PostgreSQL)
+        env:
+          FOODHUB_TEST_CONNECTION: "Host=localhost;Port=5432;Database=foodhub;Username=postgres;Password=ci_test_password"
+          Jwt__SecretKey: "FoodHub-CI-Test-Jwt-Signing-Key-At-Least-32-Bytes-2026!"
+        run: >-
+          dotnet test FoodHub.slnx --no-build --configuration Release
+          --filter "FullyQualifiedName~Integration"
+          --collect:"XPlat Code Coverage" --results-directory ./coverage/integration
+          --verbosity normal
+
+      - name: Upload Coverage Reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/**/coverage.cobertura.xml
