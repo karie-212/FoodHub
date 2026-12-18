@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>04. Checklist Tương Tác 62 Đầu Việc (T01-T62) - FoodHub OOSD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">FH</span>
+        <span>FoodHub</span>
+        <span class="brand-sub">04 · Checklist</span>
+      </a>
+      <nav class="top-nav" aria-label="Điều hướng tài liệu chính">
+        <a href="index.html">Tổng quan</a>
+        <a href="bao-cao-foodhub.html">Báo cáo IN4211</a>
+        <a href="03-team-rules-commits.html">Quy tắc &amp; 108 Commits</a>
+        <a href="04-checklist.html" aria-current="page">Checklist 62 việc</a>
+        <a href="05-huong-dan-test-api.html">Test 67 API</a>
+      </nav>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-sm" id="export-csv-btn">Xuất CSV</button>
+        <button type="button" class="btn btn-sm" id="preset-code-btn">Tick sẵn T01-T48</button>
+        <button type="button" class="btn btn-sm" id="reset-progress-btn">Đặt lại</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="layout-wide">
+    <header class="doc-header">
+      <div class="doc-eyebrow">Tài liệu 04 · Interactive Task Tracker (Tự lưu localStorage · Đồng bộ 1-1 Excel 7 sheet)</div>
+      <h1>Checklist Tương Tác 62 Đầu Việc Nhóm OOSD (<code>T01</code> → <code>T62</code>)</h1>
+      <p class="doc-lead">
+        Tick trực tiếp vào ô hoàn thành để theo dõi tiến độ theo <strong>toàn dự án</strong>, <strong>từng thành viên A / B / C</strong> và <strong>6 Mốc nghiệm thu</strong>.
+        Nhấn <code>/</code> để tìm nhanh theo mã việc, file hoặc nhánh Git; bảng tính Excel đồng bộ nằm tại <code>docs/FoodHub_OOSD_Checklist.xlsx</code> (hoặc bấm <strong>Xuất CSV</strong> để tải trực tiếp từ web).
+      </p>
+    </header>
+
+    <section aria-label="Thanh tiến độ theo thành viên" class="progress-grid">
+      <div class="progress-card">
+        <div class="progress-head"><strong>Toàn dự án</strong><span id="stat-all">0 / 62 (0%)</span></div>
+        <div class="progress-track"><div class="progress-fill" id="bar-all"></div></div>
+      </div>
+      <div class="progress-card">
+        <div class="progress-head"><span class="badge badge-a">A - Kiệt</span><span id="stat-a">0 / 0 (0%)</span></div>
+        <div class="progress-track"><div class="progress-fill progress-fill-a" id="bar-a"></div></div>
+      </div>
+      <div class="progress-card">
+        <div class="progress-head"><span class="badge badge-b">B - Dũng</span><span id="stat-b">0 / 0 (0%)</span></div>
+        <div class="progress-track"><div class="progress-fill progress-fill-b" id="bar-b"></div></div>
+      </div>
+      <div class="progress-card">
+        <div class="progress-head"><span class="badge badge-c">C - Xoàn</span><span id="stat-c">0 / 0 (0%)</span></div>
+        <div class="progress-track"><div class="progress-fill progress-fill-c" id="bar-c"></div></div>
+      </div>
+    </section>
+
+    <section aria-label="Thanh tiến độ theo 6 Mốc" class="milestone-grid">
+      <div class="progress-card"><div class="progress-head"><strong>Mốc 1 · Khung</strong><span id="stat-m1">0%</span></div><div class="progress-track"><div class="progress-fill" id="bar-m1"></div></div></div>
+      <div class="progress-card"><div class="progress-head"><strong>Mốc 2 · Domain</strong><span id="stat-m2">0%</span></div><div class="progress-track"><div class="progress-fill" id="bar-m2"></div></div></div>
+      <div class="progress-card"><div class="progress-head"><strong>Mốc 3 · API GĐ1</strong><span id="stat-m3">0%</span></div><div class="progress-track"><div class="progress-fill" id="bar-m3"></div></div></div>
+      <div class="progress-card"><div class="progress-head"><strong>Mốc 4 · GĐ2 Admin</strong><span id="stat-m4">0%</span></div><div class="progress-track"><div class="progress-fill" id="bar-m4"></div></div></div>
+      <div class="progress-card"><div class="progress-head"><strong>Mốc 5 · Báo cáo</strong><span id="stat-m5">0%</span></div><div class="progress-track"><div class="progress-fill" id="bar-m5"></div></div></div>
+      <div class="progress-card"><div class="progress-head"><strong>Mốc 6 · Bảo vệ</strong><span id="stat-m6">0%</span></div><div class="progress-track"><div class="progress-fill" id="bar-m6"></div></div></div>
+    </section>
+
+    <section class="section-card" data-filter-root="tasks" id="tasks-section">
+      <h2>Danh Sách Chi Tiết 62 Đầu Việc (18 Pull Requests · 227 Tests · 151 E2E)</h2>
+      <div class="toolbar">
+        <div class="filter-group" role="group" aria-label="Lọc đầu việc theo thành viên, mốc và trạng thái">
+          <button type="button" class="filter-pill" data-filter-group="tasks" data-filter-value="all" aria-pressed="true">Tất cả (62)</button>
+          <button type="button" class="filter-pill" data-filter-group="tasks" data-filter-value="todo">Chưa xong</button>
+          <button type="button" class="filter-pill" data-filter-group="tasks" data-filter-value="done">Đã xong</button>
+          <button type="button" class="filter-pill" data-filter-group="tasks" data-filter-value="a">A - Kiệt</button>
+          <button type="button" class="filter-pill" data-filter-group="tasks" data-filter-value="b">B - Dũng</button>
+          <button type="button" class="filter-pill" data-filter-group="tasks" data-filter-value="c">C - Xoàn</button>
+          <button type="button" class="filter-pill" data-filter-group="tasks" data-filter-value="m1">Mốc 1</button>
+          <button type="button" class="filter-pill" data-filter-group="tasks" data-filter-value="m2">Mốc 2</button>
+          <button type="button" class="filter-pill" data-filter-group="tasks" data-filter-value="m3">Mốc 3</button>
+          <button type="button" class="filter-pill" data-filter-group="tasks" data-filter-value="m4">Mốc 4</button>
+          <button type="button" class="filter-pill" data-filter-group="tasks" data-filter-value="m5">Mốc 5</button>
+          <button type="button" class="filter-pill" data-filter-group="tasks" data-filter-value="m6">Mốc 6</button>
+        </div>
+        <input type="search" class="search-input" data-filter-search="tasks" placeholder="Tìm mã T01, file, nhánh Git... (nhấn /)" aria-label="Tìm đầu việc">
+      </div>
+      <p class="result-count" data-filter-count="tasks" aria-live="polite"></p>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:44px;text-align:center;">Xong</th>
+              <th>Mã</th>
+              <th>Mốc</th>
+              <th>Nội dung công việc</th>
+              <th>Làm</th>
+              <th>Duyệt</th>
+              <th>Nhánh Git</th>
+              <th>File &amp; Tiêu chí Done (DoD)</th>
+            </tr>
+          </thead>
+          <tbody id="checklist-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <span>FoodHub OOSD · 04. Checklist 62 đầu việc (Đồng bộ với <code>docs/FoodHub_OOSD_Checklist.xlsx</code>)</span>
+    <span><a href="03-team-rules-commits.html">&lt;- 03. Quy tắc &amp; 108 Commits</a> · <a href="index.html">Về Tổng quan</a></span>
+  </footer>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "foodhub-oosd-checklist-v2";
+      const TASKS = [
+        ["T01", "Mốc 1", "m1", "a", "A", "-", "main (Init)", "Khởi tạo solution 4 tầng (src/) + tests/ + .editorconfig + Docker + ci.yml (+Coverage Artifact) trên main", "FoodHub.slnx, *.csproj, .editorconfig, ci.yml, docker-compose.yml - FoodHub.Domain có 0 package ngoài; push commit Init lên main"],
+        ["T02", "Mốc 1", "m1", "a", "A", "B, C", "GitHub Settings", "Bật Branch Protection trên main (1 Approve + CI xanh), mời B và C vào repo", "Repo Settings - Từ đây mọi thay đổi (kể cả PR #1) bắt buộc qua Pull Request"],
+        ["T03", "Mốc 1", "m1", "a", "A", "B, C", "feat/foundation-core", "Dựng Guard, DomainException, Repositories.cs và Entity khung (Order.cs gồm IsActive, RefreshToken.cs, skeleton Cart/MenuItem/Shipper)", "src/FoodHub.Domain/* - Mọi setter private set; _deliveryCode private; Order partial; RefreshToken lưu băm SHA-256"],
+        ["T04", "Mốc 1", "m1", "a", "A", "C", "feat/foundation-core", "Cài đặt FoodHubDbContext, Configurations.cs (TPH + Version), Repositories, DbSeeder.cs", "src/FoodHub.Infrastructure/Persistence/* - SaveChangesAsync đổi Version cả Order và Shipper; ResetOnStartup chỉ ở Dev"],
+        ["T05", "Mốc 1", "m1", "a", "A", "C", "feat/foundation-core", "Cài đặt PasswordHasher (Argon2id 19 MiB, 2 vòng, định dạng PHC), JwtSettings (15 phút), JwtTokenGenerator (HS256, ClockSkew=0)", "src/FoodHub.Infrastructure/Security/* - Gói Konscious Argon2; không commit key thật; khoá >= 32 byte; FixedTimeEquals"],
+        ["T06", "Mốc 1", "m1", "a", "A", "B", "feat/foundation-core", "Xây dựng Common/MenuItemDto.cs, Application/Auth/* (gồm Refresh/Logout), OrderDtos.cs và AuthController (7 API)", "Application/Common/*, Auth/*, OrderDtos.cs, AuthController.cs - MenuItemDto ở Common/ để A và B không lệ thuộc chéo"],
+        ["T07", "Mốc 1", "m1", "a", "A", "B, C", "feat/foundation-core", "Cấu hình Program.cs (Auto-DI *Handler, JWT Bearer, RateLimiting 429, UseHsts, CORS, Scalar UI) + ExceptionHandler.cs", "Program.cs, ExceptionHandler.cs - Auto-DI *Handler -> A/B/C không sửa Program.cs về sau"],
+        ["T08", "Mốc 1", "m1", "a", "A", "B", "feat/foundation-core", "Viết 58 test khung (gồm 15 test Regex SĐT VN + 9 Argon2id) (TestData partial, Foundation, Guard, RefreshToken, AuthHandlers, RefreshTokenHandlers, OrderDtoSecurity, PasswordHasher, JwtTokenGenerator)", "tests/FoodHub.Tests/* (9 tệp) - 58/58 tests PASS không cần PostgreSQL"],
+        ["T09", "Mốc 1", "m1", "a", "A", "B, C", "feat/foundation-core", "Mở PR #1 (feat/foundation-core) -> B và C duyệt, CI xanh -> merge vào main", "PR #1 - CI xanh 58/58; đóng băng file khung từ Mốc 2"],
+        ["T10", "Mốc 1", "m1", "b c", "B, C", "A", "Local", "B và C clone repo, tạo .env + bật Docker Postgres (5435) + user-secrets, chạy build + test + Scalar UI", ".env và User Secrets (không commit) - Cả 3 máy chạy xanh trước khi sang Mốc 2"],
+        ["T11", "Mốc 2", "m2", "a", "A", "B", "feat/customer-domain", "Cài đặt Cart.cs (AddItem R1, UpdateQuantity, RemoveItem, Clear)", "src/FoodHub.Domain/Entities/Cart.cs - Chặn khác quán CART_DIFFERENT_RESTAURANT, kiểm 1..99, quán mở, món bán"],
+        ["T12", "Mốc 2", "m2", "a", "A", "B", "feat/customer-domain", "Cài đặt Order.Customer.cs (CreateFrom R1 + R3, Cancel, GetDeliveryCodeFor, GenerateDeliveryCode)", "src/FoodHub.Domain/Entities/Order.Customer.cs - Snapshot OrderItem, RandomNumberGenerator; KHÔNG sửa Order.cs"],
+        ["T13", "Mốc 2", "m2", "a", "A", "B", "feat/customer-domain", "Viết TestData.Customer.cs và R1_OneRestaurantPerOrderTests (9 tests) -> mở PR #2", "TestData.Customer.cs, R1_OneRestaurantPerOrderTests.cs - +9 tests (tổng 43), B approve và merge PR #2"],
+        ["T14", "Mốc 2", "m2", "b", "B", "C", "feat/restaurant-domain", "Cài đặt MenuItem.cs (Update, Hide, Show) và Order.Restaurant.cs (Accept, Reject, MarkReady)", "Entities/MenuItem.cs, Entities/Order.Restaurant.cs - Kiểm EnsureStatus, lý do <= 250, kiểm tra trước khi đổi trạng thái; KHÔNG sửa Order.cs"],
+        ["T15", "Mốc 2", "m2", "b", "B", "C", "feat/restaurant-domain", "Pull main sau PR #2, thêm TestData.Restaurant.cs và RestaurantDomainTests (7 tests) -> mở PR #3", "TestData.Restaurant.cs, RestaurantDomainTests.cs - +7 tests (tổng 50), C approve và merge PR #3"],
+        ["T16", "Mốc 2", "m2", "c", "C", "B", "feat/shipper-domain", "Cài đặt Shipper.cs (CanAcceptOrder, Hold)", "src/FoodHub.Domain/Entities/Shipper.cs - Chỉ đếm đơn IsActive (Preparing, ReadyForPickup, Delivering)"],
+        ["T17", "Mốc 2", "m2", "c", "C", "B", "feat/shipper-domain", "Cài đặt Order.Shipper.cs (AssignShipper R2, ConfirmPickup, ConfirmDelivery R3, ReportFailure, CodeMatches)", "src/FoodHub.Domain/Entities/Order.Shipper.cs - FixedTimeEquals, 6 chữ số, sai 5 lần -> DeliveryFailed; KHÔNG sửa Order.cs"],
+        ["T18", "Mốc 2", "m2", "c", "C", "B", "feat/shipper-domain", "Pull main sau PR #3, thêm TestData.Shipper.cs, R2 (7), R3 (11), ShipperOrderStateTests (4) -> mở PR #4", "TestData.Shipper.cs, R2_*, R3_*, ShipperOrderStateTests.cs - +22 tests (tổng 72), B approve và merge PR #4"],
+        ["T19", "Mốc 2", "m2", "b", "B", "A, C", "main", "Kiểm tra chéo tính đóng gói OOP toàn tầng Domain (private set, _deliveryCode, 0 package ngoài)", "src/FoodHub.Domain/* - Khớp 100% sơ đồ lớp và sơ đồ trạng thái"],
+        ["T20", "Mốc 2", "m2", "a b c", "A, B, C", "A", "main", "Nghiệm thu Mốc 2: cả 3 máy pull main chạy toàn bộ Domain tests", "tests/FoodHub.Tests/Domain/* - 72/72 tests PASS, đóng băng phần Domain giai đoạn 1"],
+        ["T21", "Mốc 3", "m3", "a", "A", "B", "feat/customer-api", "Cài đặt Handlers phân hệ Khách hàng + CustomerAccess + CartDtos + CatalogDtos", "src/FoodHub.Application/Customers/* - Đơn khách khác trả 404 qua CustomerAccess; KHÔNG sửa Program.cs"],
+        ["T22", "Mốc 3", "m3", "a", "A", "B", "feat/customer-api", "Cài đặt RestaurantsController, CartController (5), OrdersController (5)", "Controllers/Restaurants|Cart|OrdersController.cs - Typed ActionResult<TDto>; đặt đơn trả 201 Created"],
+        ["T23", "Mốc 3", "m3", "a", "A", "B", "feat/customer-api", "Viết AddCartItemCommandHandlerTests (4) và PlaceOrderCommandHandlerTests (2) -> mở PR #5", "Application/AddCartItem*, PlaceOrder*Tests.cs - +6 tests, B duyệt và merge PR #5"],
+        ["T24", "Mốc 3", "m3", "b", "B", "C", "feat/restaurant-api", "Cài đặt Handlers phân hệ Quán + OwnerAccess + RestaurantDtos", "src/FoodHub.Application/Restaurants/* - OwnerAccess chặn đơn quán khác bằng 404"],
+        ["T25", "Mốc 3", "m3", "b", "B", "C", "feat/restaurant-api", "Cài đặt MyRestaurantController (11 endpoint giai đoạn 1)", "Controllers/MyRestaurantController.cs - [Authorize(Roles = RestaurantOwner)], typed ActionResult<TDto>"],
+        ["T26", "Mốc 3", "m3", "b", "B", "C", "feat/restaurant-api", "Viết AcceptOrderCommandHandlerTests (4 tests Moq) -> mở PR #6", "Application/AcceptOrderCommandHandlerTests.cs - +4 tests, C duyệt và merge PR #6"],
+        ["T27", "Mốc 3", "m3", "c", "C", "A", "feat/shipper-api", "Cài đặt 7 Handlers phân hệ Shipper + ShipperAccess", "src/FoodHub.Application/Shippers/* - AvailableOrders cũ nhất trước; ConfirmDelivery luôn lưu DB kể cả khi sai mã"],
+        ["T28", "Mốc 3", "m3", "c", "C", "A", "feat/shipper-api", "Cài đặt ShipperController (7 endpoint)", "Controllers/ShipperController.cs - [Authorize(Roles = Shipper)], typed ActionResult<TDto>"],
+        ["T29", "Mốc 3", "m3", "c", "C", "A", "feat/shipper-api", "Viết GetAvailableOrders (1), AcceptDelivery (4), ConfirmDelivery (2) HandlerTests -> mở PR #7", "Application/GetAvailableOrders|AcceptDelivery|ConfirmDelivery*Tests.cs - +7 tests (tổng 89 Unit), A duyệt và merge PR #7"],
+        ["T30", "Mốc 3", "m3", "b", "B", "A", "feat/e2e-demo-script", "Xây dựng scripts/demo-flow.ps1 (E2E giai đoạn 1) + FoodHub.API.http -> mở PR #8", "scripts/demo-flow.ps1, src/FoodHub.API/FoodHub.API.http - Chạy 3 lần liên tiếp 0 lỗi"],
+        ["T31", "Mốc 3", "m3", "c", "C", "A", "feat/integration-tests", "Xây dựng FoodHubApiFactory và 18 Integration Tests (full flow, 2 race R2 409, Refresh/Logout, RateLimit 429, JWT, CORS) -> mở PR #9", "Integration/ApiFlowTests.cs - +18 tests (107/107 PASS), CI xanh trên PostgreSQL"],
+        ["T32", "Mốc 3", "m3", "b", "B", "A, C", "main", "Kiểm thử toàn bộ endpoint giai đoạn 1 trên Scalar UI qua Docker Compose (cổng 8089)", "Scalar UI + Docker - Mọi endpoint đúng schema DTO, Bearer Token và Refresh Rotation chuẩn"],
+        ["T33", "Mốc 3", "m3", "c", "C", "A", "main", "Rà soát bảo mật (JWT secret >= 32B, Refresh SHA-256, RateLimit 429, OrderDto ẩn mã, 401/403/404, .gitignore chặn .env)", "Toàn repo - 0 lỗ hổng, không có secret cứng trong repo"],
+        ["T34", "Mốc 3", "m3", "b", "B", "A", "main", "Rà soát chất lượng code, 0 lỗi biên dịch, khớp danh mục mã lỗi SRS", "src/*, docs/IN4211-DT18-FoodHub-BaoCao.docx - 0 Error(s), 0 Warning(s); mã lỗi khớp Phụ lục A"],
+        ["T35", "Mốc 3", "m3", "a b c", "A, B, C", "Đổi chéo", "fix/*", "Sửa lỗi phát hiện ở T32-T34 theo TDD (test FAIL -> sửa -> PASS)", "File vùng sở hữu tương ứng - Mọi PR fix kèm test chống tái phát"],
+        ["T36", "Mốc 3", "m3", "a b c", "A, B, C", "A", "main", "Chốt giai đoạn 1: 107/107 tests PASS + E2E giai đoạn 1 đạt", "Toàn repo - Tag nội bộ phase-1 trước khi mở rộng"],
+        ["T37", "Mốc 4", "m4", "a", "A", "B", "feat/a-admin-domain", "Thêm vai trò Admin (TPH), User.Lock/Unlock, RestaurantApprovalStatus và Restaurant.Approve/Reject (QT10, QT12)", "Entities/Admin.cs, User.cs, Restaurant.cs, RestaurantApprovalStatus.cs - Kiểm tra lý do trước khi đổi trạng thái; không khoá được Admin"],
+        ["T38", "Mốc 4", "m4", "a", "A", "C", "feat/a-admin-api", "AdminHandlers (duyệt quán, khoá/mở khoá thu hồi Refresh Token) + AdminController.cs + OnTokenValidated chặn tài khoản khoá; quán chưa duyệt bị ẩn", "Application/Admin/*, Controllers/AdminController.cs, Program.cs - Khoá có hiệu lực ngay: 401 cho token cũ, 403 ACCOUNT_LOCKED khi login"],
+        ["T39", "Mốc 4", "m4", "a", "A", "B", "feat/a-admin-api", "Viết AdminTests (8) + AdminHandlersTests (4) + PlaceOrder voucher nguyên tử (4) -> mở PR #10 và #11", "Domain/AdminTests.cs, Application/AdminHandlersTests.cs - +16 tests, CI xanh"],
+        ["T40", "Mốc 4", "m4", "b", "B", "A", "feat/b-voucher-domain", "Cài đặt DiscountPolicy (Strategy + Template Method + Factory), Voucher, VoucherUsage (QT09)", "Entities/DiscountPolicy.cs, Entities/Voucher.cs - Giảm không âm, không vượt tiền món; Version chống vượt UsageLimit"],
+        ["T41", "Mốc 4", "m4", "b", "B", "C", "feat/b-voucher-review-api", "Review (1-5 sao, phản hồi 1 lần, Admin ẩn), thống kê quán, VoucherHandlers, ReviewHandlers, AdminController.Moderation.cs", "Application/Vouchers/*, Reviews/*, GetRestaurantStatsQuery.cs - Đánh giá ẩn tự loại khỏi điểm trung bình"],
+        ["T42", "Mốc 4", "m4", "b", "B", "A", "feat/b-voucher-review-api", "Viết VoucherTests (19) + ReviewAndStatsTests (12) + hồi quy RestaurantDomain (1) -> mở PR #12 và #13", "Domain/VoucherTests.cs, ReviewAndStatsTests.cs - +32 tests, có kiểm thử đa hình DiscountPolicy"],
+        ["T43", "Mốc 4", "m4", "c", "C", "A", "feat/c-timeline", "OrderStatusHistory: ghi nhật ký mọi chuyển trạng thái + GetOrderTimelineQuery + OrderTimelineController", "Entities/OrderStatusHistory.cs, Orders/GetOrderTimelineQuery.cs - Chỉ người liên quan đến đơn hoặc Admin xem được"],
+        ["T44", "Mốc 4", "m4", "c", "C", "B", "feat/c-dispute-dashboard", "OrderDispute (máy trạng thái 5 trạng thái, 24 giờ, hoàn <= tổng đơn, 1 Admin) + DisputeHandlers + DisputesController + AdminController.Operations.cs + Dashboard", "Entities/OrderDispute.cs, Disputes/*, Statistics/* - Version chặn 2 Admin tiếp nhận song song (QT11)"],
+        ["T45", "Mốc 4", "m4", "c", "C", "A", "feat/c-dispute-dashboard", "Viết OrderTimeline (5), OrderDispute (19), DisputeHandlers (6), slug tests + Phase2FlowTests -> mở PR #14 và #15", "Domain/OrderDisputeTests.cs, Integration/Phase2FlowTests.cs - 201 unit + 26 integration (227/227 PASS)"],
+        ["T46", "Mốc 4", "m4", "b", "B", "C", "feat/b-e2e-phase2", "Mở rộng demo-flow.ps1 lên 151 bước (duyệt quán, voucher, đánh giá, nhật ký, khiếu nại, khoá tài khoản) + mẫu .http", "scripts/demo-flow.ps1, FoodHub.API.http - 151/151 bước đạt trên cổng 5144"],
+        ["T47", "Mốc 4", "m4", "c", "C", "A, B", "main", "Rà soát bảo mật giai đoạn 2 (403 cho non-Admin, IDOR khiếu nại, chặn token khoá, vá gói NU1903)", "Controllers/Admin*, Disputes*, *.csproj - 0 cảnh báo build, 0 lỗ hổng"],
+        ["T48", "Mốc 4", "m4", "a b c", "A, B, C", "A", "main", "Nghiệm thu giai đoạn 2: 227/227 tests + 151/151 E2E trên cả 3 máy", "Toàn repo - Đóng băng tính năng (Feature Freeze)"],
+        ["T49", "Mốc 5", "m5", "a", "A", "B", "docs/a-report", "Vẽ BFD 5 phân hệ và Use Case (hình nhân, có Admin) + đặc tả UC01-UC08, UC26-UC27", "docs/IN4211-DT18-FoodHub-BaoCao.docx, docs/html/index.html - Đúng UML 2.5; trắng đen; ASCII"],
+        ["T50", "Mốc 5", "m5", "b", "B", "C", "docs/b-report", "Vẽ sơ đồ lớp (có DiscountPolicy, OrderDispute), ERD 13 bảng + đặc tả UC10-UC14, UC20-UC23, UC28 + SD2", "docs/IN4211-DT18-FoodHub-BaoCao.docx (Chương 2, Phụ lục A-C) - Shipper-Order 0..* kèm {ActiveOrderCount <= 2}"],
+        ["T51", "Mốc 5", "m5", "c", "C", "B", "docs/c-report", "Vẽ 2 sơ đồ trạng thái (Order, OrderDispute) + SD3-SD6 + đặc tả UC09, UC15-UC19, UC24-UC25, UC29-UC30", "docs/IN4211-DT18-FoodHub-BaoCao.docx (Phụ lục A-B) - Có khung alt/par cho 409 và sai mã 5 lần"],
+        ["T52", "Mốc 5", "m5", "a", "A", "B", "docs/a-report", "Viết Chương 1 (12 QT, 3 mở rộng), mục Xác thực/Admin Chương 3 và Chương 5 -> mở PR #16", "BaoCao.docx (Chương 1, 3.1, 5) - Văn phong đồng nhất, số liệu khớp code"],
+        ["T53", "Mốc 5", "m5", "b", "B", "C", "docs/b-report", "Viết mục SOLID/mẫu thiết kế (Strategy, State, Factory) và CSDL/API Chương 2 -> mở PR #17", "BaoCao.docx (Chương 2) - Dẫn chứng đúng tên tệp/lớp/phương thức"],
+        ["T54", "Mốc 5", "m5", "c", "C", "A", "docs/c-report", "Viết Chương 4 (227 tests, Domain 92,01%, ảnh CI xanh, log demo-flow 151/151) -> mở PR #18", "docs/html/bao-cao-foodhub.html (Chương 4) - Ảnh chụp từ lần chạy thật sau Feature Freeze"],
+        ["T55", "Mốc 5", "m5", "b", "B", "C", "docs/b-report", "Thiết kế slide thuyết trình (12-15 slide: bài toán, BFD/UML, R1/R2/R3, Admin, demo, 227 tests)", "FoodHub_OOSD_Slides.pptx - Sơ đồ trắng đen rõ nét, 10-12 phút"],
+        ["T56", "Mốc 5", "m5", "c", "C", "A", "docs/c-report", "Đối chiếu chéo Word <-> HTML <-> Slide <-> Code + quay video demo Scalar dự phòng", "Video 1080p + docs/html/bao-cao-foodhub.html - 0 lỗi lệch tên; video có lỗi 400/403/409/429"],
+        ["T57", "Mốc 5", "m5", "b", "B", "A, C", "main", "Điền MSSV, mã lớp, số nhóm; cập nhật mục lục, kiểm tra ASCII (không gạch dài, không mũi tên Unicode)", "BaoCao.docx, docs/html/* - 0 ký tự cấm; mục lục đúng số trang"],
+        ["T58", "Mốc 5", "m5", "a b c", "A, B, C", "A, B, C", "main", "Chốt báo cáo Word + xuất PDF kiểm tra dàn trang (<= 15 trang nội dung chính)", "docs/IN4211-DT18-FoodHub-BaoCao.docx + Slide - Cả 3 thành viên đọc duyệt trước khi nộp"],
+        ["T59", "Mốc 6", "m6", "a b c", "A, B, C", "Cả nhóm", "-", "Ôn vấn đáp theo trọng tâm (A: R1, JWT, Admin; B: OOP, Strategy, Voucher; C: R2/R3, Concurrency, Dispute)", "docs/html/index.html, bao-cao-foodhub.html - Mỗi bạn trả lời trôi chảy phần mình và hiểu tổng quan"],
+        ["T60", "Mốc 6", "m6", "a b c", "A, B, C", "Cả nhóm", "-", "Diễn tập thuyết trình + demo Scalar UI ít nhất 2 lượt (đo thời gian, demo lỗi 400/403/409/429)", "Scalar UI + demo-flow.ps1 - Đúng thời gian, chuyển lượt mượt"],
+        ["T61", "Mốc 6", "m6", "a", "A", "B, C", "main", "Kiểm thử bàn giao clone sạch: clone -> .env -> docker compose up -d --build -> 227/227 tests -> 151/151 E2E", "Toàn repo - Chạy mượt 100% từ bản clone sạch"],
+        ["T62", "Mốc 6", "m6", "a", "A", "B, C", "Tag v1.0", "Gắn tag v1.0 (git tag -a v1.0), kiểm tra link repo và nộp đồ án", "GitHub Release / Nộp bài - Đủ repo + báo cáo Word/PDF + slide + video dự phòng"]
+      ];
+
+      function loadState() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        } catch {
+          return {};
+        }
+      }
+
+      function saveState(state) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+      }
+
+      function ownerBadge(label) {
+        if (label === "A") return '<span class="badge badge-a">A</span>';
+        if (label === "B") return '<span class="badge badge-b">B</span>';
+        if (label === "C") return '<span class="badge badge-c">C</span>';
+        return `<span class="badge badge-all">${label}</span>`;
+      }
+
+      function escHtml(str) {
+        return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      const state = loadState();
+      const tbody = document.getElementById("checklist-body");
+      const rootSection = document.getElementById("tasks-section");
+
+      function renderRows() {
+        tbody.innerHTML = TASKS.map(([code, mLabel, mTag, memberTags, ownerLabel, reviewer, branch, title, dod]) => {
+          const checked = !!state[code];
+          const statusTag = checked ? "done" : "todo";
+          return `<tr class="${checked ? "task-done" : ""}" data-task-code="${code}" data-filter-item="tasks" data-tags="${memberTags} ${mTag} ${statusTag}">
+            <td style="text-align:center;">
+              <input type="checkbox" class="task-check" data-code="${code}" ${checked ? "checked" : ""} aria-label="Đánh dấu hoàn thành ${code}">
+            </td>
+            <td><strong>${code}</strong></td>
+            <td style="white-space:nowrap;">${escHtml(mLabel)}</td>
+            <td class="task-title-text">${escHtml(title)}</td>
+            <td>${ownerBadge(ownerLabel)}</td>
+            <td>${escHtml(reviewer)}</td>
+            <td><code>${escHtml(branch)}</code></td>
+            <td>${escHtml(dod)}</td>
+          </tr>`;
+        }).join("");
+      }
+
+      function updateStats() {
+        const calc = (fn) => {
+          const sub = TASKS.filter(fn);
+          const done = sub.filter((t) => !!state[t[0]]).length;
+          const pct = sub.length ? Math.round((done / sub.length) * 100) : 0;
+          return { done, total: sub.length, pct };
+        };
+        const apply = (id, s, short) => {
+          document.getElementById(`stat-${id}`).textContent = short ? `${s.done}/${s.total} (${s.pct}%)` : `${s.done} / ${s.total} (${s.pct}%)`;
+          document.getElementById(`bar-${id}`).style.width = `${s.pct}%`;
+        };
+
+        apply("all", calc(() => true), false);
+        apply("a", calc((t) => t[3].split(" ").includes("a")), false);
+        apply("b", calc((t) => t[3].split(" ").includes("b")), false);
+        apply("c", calc((t) => t[3].split(" ").includes("c")), false);
+        ["m1", "m2", "m3", "m4", "m5", "m6"].forEach((m) => apply(m, calc((t) => t[2] === m), true));
+      }
+
+      tbody.addEventListener("change", (e) => {
+        const cb = e.target.closest(".task-check");
+        if (!cb) return;
+        const code = cb.getAttribute("data-code");
+        state[code] = cb.checked;
+        saveState(state);
+        const tr = cb.closest("tr");
+        if (tr) {
+          tr.classList.toggle("task-done", cb.checked);
+          const baseTags = tr.getAttribute("data-tags").replace(/\b(done|todo)\b/g, "").trim();
+          tr.setAttribute("data-tags", `${baseTags} ${cb.checked ? "done" : "todo"}`);
+        }
+        updateStats();
+        rootSection.dispatchEvent(new Event("foodhub:refilter"));
+      });
+
+      document.getElementById("preset-code-btn").addEventListener("click", () => {
+        TASKS.forEach((t, idx) => { state[t[0]] = idx < 48; });
+        saveState(state);
+        renderRows();
+        updateStats();
+        rootSection.dispatchEvent(new Event("foodhub:refilter"));
+      });
+
+      document.getElementById("reset-progress-btn").addEventListener("click", () => {
+        Object.keys(state).forEach((k) => delete state[k]);
+        saveState(state);
+        renderRows();
+        updateStats();
+        rootSection.dispatchEvent(new Event("foodhub:refilter"));
+      });
+
+      document.getElementById("export-csv-btn").addEventListener("click", () => {
+        const header = ["Ma", "Moc", "TrangThai", "NoiDung", "Lam", "Duyet", "NhanhGit", "DoD"];
+        const lines = [header.join(",")];
+        TASKS.forEach(([code, mLabel, , , ownerLabel, reviewer, branch, title, dod]) => {
+          const status = state[code] ? "Hoàn thành" : "Chưa làm";
+          const row = [code, mLabel, status, title, ownerLabel, reviewer, branch, dod]
+            .map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",");
+          lines.push(row);
+        });
+        const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "FoodHub_OOSD_Checklist_62.csv";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      renderRows();
+      updateStats();
+    })();
+  </script>
+  <script src="assets/docs.js"></script>
+</body>
+</html>

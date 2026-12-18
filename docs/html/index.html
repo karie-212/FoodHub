@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FoodHub OOSD - Cổng Tài Liệu Phân Tích, Thiết Kế &amp; Toàn Cảnh Chức Năng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">FH</span>
+        <span>FoodHub</span>
+        <span class="brand-sub">IN4211 · ĐT18</span>
+      </a>
+      <nav class="top-nav" aria-label="Điều hướng tài liệu chính">
+        <a href="index.html" aria-current="page">Tổng quan</a>
+        <a href="bao-cao-foodhub.html">Báo cáo IN4211</a>
+        <a href="03-team-rules-commits.html">Quy tắc &amp; 108 Commits</a>
+        <a href="04-checklist.html">Checklist 62 việc</a>
+        <a href="05-huong-dan-test-api.html">Test 67 API</a>
+      </nav>
+      <div class="topbar-actions">
+        <a class="btn btn-sm btn-primary" href="bao-cao-foodhub.html#pl-c">Tra cứu 67 API</a>
+        <button type="button" class="btn btn-sm" onclick="window.print()">In / Xuất PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="layout-wide">
+    <section class="doc-header">
+      <div class="doc-eyebrow">Đồ án Phát triển Phần mềm Hướng đối tượng · Clean Architecture (.NET 10)</div>
+      <h1>Cổng Tài Liệu Đặc Tả &amp; Toàn Cảnh Chức Năng FoodHub</h1>
+      <p class="doc-lead">
+        Bộ tài liệu khớp <strong>1-1 với mã nguồn <code>src/</code> (106 tệp C# · 5.242 dòng) và <code>tests/</code> (227 tests)</strong> của dự án
+        <code>FoodHub_OOSD</code> - giúp cả 3 thành viên hình dung trọn vẹn mọi tính năng qua sơ đồ phân rã chức năng 5 phân hệ,
+        đối chiếu 13 sơ đồ trắng đen chuẩn học thuật, nộp báo cáo Word IN4211 và phối hợp Git qua 18 PRs với <strong>0% Conflict</strong>.
+      </p>
+      <div class="meta-strip">
+        <span class="badge badge-a">A - Trần Thái Kiệt (Khung + Khách + Admin duyệt quán/khoá user)</span>
+        <span class="badge badge-b">B - Hồ Trí Dũng (Quán ăn + Voucher/Strategy + Review/Thống kê + E2E)</span>
+        <span class="badge badge-c">C - Lê Thị Kim Xoàn (Shipper + Timeline + Khiếu nại + Dashboard + Integration)</span>
+      </div>
+    </section>
+
+    <section aria-label="Thông số kiểm chứng hệ thống" class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-value">30 UC</div>
+        <div class="kpi-label">Use Cases (5 phân hệ)</div>
+        <div class="kpi-note">4 vai trò: Khách, Quán, Shipper, Admin</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">67 API</div>
+        <div class="kpi-label">Endpoints RESTful (+/healthz)</div>
+        <div class="kpi-note">JWT + Refresh Rotation + RateLimit 429</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">227</div>
+        <div class="kpi-label">Automated Tests (29 lớp)</div>
+        <div class="kpi-note">201 Unit PASS + 26 PostgreSQL</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">92,01%</div>
+        <div class="kpi-label">Độ bao phủ dòng Domain</div>
+        <div class="kpi-note">82,22% nhánh · 13 bảng CSDL</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-value">18 PRs</div>
+        <div class="kpi-label">Cân bằng 6-6-6 · 0% Conflict</div>
+        <div class="kpi-note">151/151 E2E · 45 mã lỗi RFC 7807</div>
+      </div>
+    </section>
+
+    <section id="so-do-chuc-nang" class="section-card">
+      <h2>Toàn Cảnh Tính Năng Hệ Thống FoodHub (Sơ Đồ Phân Rã Chức Năng - BFD)</h2>
+      <p>
+        Sơ đồ cây chức năng dưới đây tổng hợp toàn bộ <strong>5 phân hệ - 4 vai trò - 30 Use Cases - 67 API nghiệp vụ</strong>
+        cùng vòng đời đơn hàng, vòng đời khiếu nại và 12 quy tắc nghiệp vụ cốt lõi (<code>QT01-QT12</code>).
+      </p>
+      <div class="diagram-box">
+        <div class="diagram-head">
+          <strong>Sơ đồ phân rã chức năng hệ thống FoodHub (BFD - chuẩn trắng đen học thuật)</strong>
+          <span class="badge">BFD Tree SVG</span>
+        </div>
+        <div style="overflow-x:auto;padding:10px 4px;background:#ffffff;">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1358 820" width="1358" height="820" style="max-width:100%;height:auto;display:block;margin:0 auto;background:#ffffff;font-family:'Segoe UI',Arial,sans-serif;">
+  <rect x="0" y="0" width="1358" height="820" fill="#ffffff"/>
+  <rect x="339.0" y="18" width="680" height="62" rx="4" fill="#f3f4f6" stroke="#111827" stroke-width="2.2"/>
+  <text x="679.0" y="43" text-anchor="middle" font-size="15" font-weight="700" fill="#111827">HỆ THỐNG ĐẶT VÀ GIAO ĐỒ ĂN FOODHUB (ĐT18)</text>
+  <text x="679.0" y="64" text-anchor="middle" font-size="12" fill="#374151">4 vai trò - 5 phân hệ - 30 Use Case - 67 REST API (+/healthz) - 12 quy tắc nghiệp vụ</text>
+  <line x1="679.0" y1="80" x2="679.0" y2="106" stroke="#111827" stroke-width="1.6"/>
+  <line x1="147.0" y1="106" x2="1211.0" y2="106" stroke="#111827" stroke-width="1.6"/>
+  <line x1="147.0" y1="106" x2="147.0" y2="130" stroke="#111827" stroke-width="1.6"/>
+  <rect x="22" y="130" width="250" height="54" rx="3" fill="#f3f4f6" stroke="#111827" stroke-width="1.8"/>
+  <text x="147.0" y="153" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827">1. TÀI KHOẢN &amp; BẢO MẬT</text>
+  <text x="147.0" y="172" text-anchor="middle" font-size="11" fill="#374151">Chung - UC01 - 7 API</text>
+  <line x1="35" y1="184" x2="35" y2="558.0" stroke="#111827" stroke-width="1.35"/>
+  <line x1="35" y1="238.0" x2="48" y2="238.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="48" y="204" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="57" y="224" font-size="11.8" font-weight="700" fill="#111827">1.1 Đăng ký 3 vai trò</text>
+  <text x="57" y="242" font-size="10.6" fill="#374151">Khách, Chủ quán (chờ duyệt), Shipper</text>
+  <text x="57" y="259" font-size="10" font-family="Consolas,monospace" fill="#4b5563">POST /auth/register/{role}</text>
+  <line x1="35" y1="318.0" x2="48" y2="318.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="48" y="284" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="57" y="304" font-size="11.8" font-weight="700" fill="#111827">1.2 Đăng nhập, hồ sơ</text>
+  <text x="57" y="322" font-size="10.6" fill="#374151">JWT 15 phút + Argon2id</text>
+  <text x="57" y="339" font-size="10" font-family="Consolas,monospace" fill="#4b5563">POST /auth/login, GET /me</text>
+  <line x1="35" y1="398.0" x2="48" y2="398.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="48" y="364" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="57" y="384" font-size="11.8" font-weight="700" fill="#111827">1.3 Xoay vòng Refresh Token</text>
+  <text x="57" y="402" font-size="10.6" fill="#374151">Lưu băm SHA-256, chống dùng lại</text>
+  <text x="57" y="419" font-size="10" font-family="Consolas,monospace" fill="#4b5563">POST /auth/refresh</text>
+  <line x1="35" y1="478.0" x2="48" y2="478.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="48" y="444" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="57" y="464" font-size="11.8" font-weight="700" fill="#111827">1.4 Đăng xuất, Rate Limit</text>
+  <text x="57" y="482" font-size="10.6" fill="#374151">Thu hồi phiên, chặn 429</text>
+  <text x="57" y="499" font-size="10" font-family="Consolas,monospace" fill="#4b5563">POST /auth/logout -&gt; 204</text>
+  <line x1="35" y1="558.0" x2="48" y2="558.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="48" y="524" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="57" y="544" font-size="11.8" font-weight="700" fill="#111827">1.5 Chặn tài khoản bị khoá</text>
+  <text x="57" y="562" font-size="10.6" fill="#374151">OnTokenValidated mỗi yêu cầu</text>
+  <text x="57" y="579" font-size="10" font-family="Consolas,monospace" fill="#4b5563">401 / 403 ACCOUNT_LOCKED</text>
+  <line x1="413.0" y1="106" x2="413.0" y2="130" stroke="#111827" stroke-width="1.6"/>
+  <rect x="288" y="130" width="250" height="54" rx="3" fill="#f3f4f6" stroke="#111827" stroke-width="1.8"/>
+  <text x="413.0" y="153" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827">2. PHÂN HỆ KHÁCH HÀNG</text>
+  <text x="413.0" y="172" text-anchor="middle" font-size="11" fill="#374151">Thành viên A - 18 API</text>
+  <line x1="301" y1="184" x2="301" y2="558.0" stroke="#111827" stroke-width="1.35"/>
+  <line x1="301" y1="238.0" x2="314" y2="238.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="314" y="204" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="323" y="224" font-size="11.8" font-weight="700" fill="#111827">2.1 Tìm quán, thực đơn</text>
+  <text x="323" y="242" font-size="10.6" fill="#374151">Chỉ quán đã duyệt, phân trang</text>
+  <text x="323" y="259" font-size="10" font-family="Consolas,monospace" fill="#4b5563">GET /restaurants, /{idOrSlug}/menu</text>
+  <line x1="301" y1="318.0" x2="314" y2="318.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="314" y="284" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="323" y="304" font-size="11.8" font-weight="700" fill="#111827">2.2 Giỏ hàng (QT01)</text>
+  <text x="323" y="322" font-size="10.6" fill="#374151">Thêm, sửa, xoá món, replaceCart</text>
+  <text x="323" y="339" font-size="10" font-family="Consolas,monospace" fill="#4b5563">GET/POST/PUT/DELETE /cart</text>
+  <line x1="301" y1="398.0" x2="314" y2="398.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="314" y="364" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="323" y="384" font-size="11.8" font-weight="700" fill="#111827">2.3 Đặt đơn + voucher</text>
+  <text x="323" y="402" font-size="10.6" fill="#374151">Snapshot QT05, giảm giá QT09</text>
+  <text x="323" y="419" font-size="10" font-family="Consolas,monospace" fill="#4b5563">POST /orders -&gt; 201 Pending</text>
+  <line x1="301" y1="478.0" x2="314" y2="478.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="314" y="444" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="323" y="464" font-size="11.8" font-weight="700" fill="#111827">2.4 Mã 6 số, huỷ đơn</text>
+  <text x="323" y="482" font-size="10.6" fill="#374151">Chỉ chủ đơn xem mã (QT03)</text>
+  <text x="323" y="499" font-size="10" font-family="Consolas,monospace" fill="#4b5563">GET /delivery-code, /cancel</text>
+  <line x1="301" y1="558.0" x2="314" y2="558.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="314" y="524" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="323" y="544" font-size="11.8" font-weight="700" fill="#111827">2.5 Đánh giá, khiếu nại</text>
+  <text x="323" y="562" font-size="10.6" fill="#374151">1 lần/đơn; khiếu nại trong 24h</text>
+  <text x="323" y="579" font-size="10" font-family="Consolas,monospace" fill="#4b5563">POST /review, /dispute</text>
+  <line x1="679.0" y1="106" x2="679.0" y2="130" stroke="#111827" stroke-width="1.6"/>
+  <rect x="554" y="130" width="250" height="54" rx="3" fill="#f3f4f6" stroke="#111827" stroke-width="1.8"/>
+  <text x="679.0" y="153" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827">3. PHÂN HỆ CHỦ QUÁN ĂN</text>
+  <text x="679.0" y="172" text-anchor="middle" font-size="11" fill="#374151">Thành viên B - 18 API</text>
+  <line x1="567" y1="184" x2="567" y2="558.0" stroke="#111827" stroke-width="1.35"/>
+  <line x1="567" y1="238.0" x2="580" y2="238.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="580" y="204" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="589" y="224" font-size="11.8" font-weight="700" fill="#111827">3.1 Quán, mở/đóng cửa</text>
+  <text x="589" y="242" font-size="10.6" fill="#374151">Chỉ mở khi đã được duyệt</text>
+  <text x="589" y="259" font-size="10" font-family="Consolas,monospace" fill="#4b5563">GET /my-restaurant, /open</text>
+  <line x1="567" y1="318.0" x2="580" y2="318.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="580" y="284" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="589" y="304" font-size="11.8" font-weight="700" fill="#111827">3.2 Quản lý thực đơn</text>
+  <text x="589" y="322" font-size="10.6" fill="#374151">Thêm, sửa giá, ẩn/hiện món</text>
+  <text x="589" y="339" font-size="10" font-family="Consolas,monospace" fill="#4b5563">POST/PUT /menu, /hide|/show</text>
+  <line x1="567" y1="398.0" x2="580" y2="398.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="580" y="364" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="589" y="384" font-size="11.8" font-weight="700" fill="#111827">3.3 Điều phối đơn (QT07)</text>
+  <text x="589" y="402" font-size="10.6" fill="#374151">Nhận, từ chối có lý do, nấu xong</text>
+  <text x="589" y="419" font-size="10" font-family="Consolas,monospace" fill="#4b5563">/orders/{id}/accept|reject|ready</text>
+  <line x1="567" y1="478.0" x2="580" y2="478.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="580" y="444" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="589" y="464" font-size="11.8" font-weight="700" fill="#111827">3.4 Voucher riêng (QT09)</text>
+  <text x="589" y="482" font-size="10.6" fill="#374151">Strategy: % có trần / số tiền</text>
+  <text x="589" y="499" font-size="10" font-family="Consolas,monospace" fill="#4b5563">GET/POST /my-restaurant/vouchers</text>
+  <line x1="567" y1="558.0" x2="580" y2="558.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="580" y="524" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="589" y="544" font-size="11.8" font-weight="700" fill="#111827">3.5 Đánh giá, thống kê</text>
+  <text x="589" y="562" font-size="10.6" fill="#374151">Phản hồi 1 lần; doanh thu, top món</text>
+  <text x="589" y="579" font-size="10" font-family="Consolas,monospace" fill="#4b5563">/reviews/{id}/reply, /stats</text>
+  <line x1="945.0" y1="106" x2="945.0" y2="130" stroke="#111827" stroke-width="1.6"/>
+  <rect x="820" y="130" width="250" height="54" rx="3" fill="#f3f4f6" stroke="#111827" stroke-width="1.8"/>
+  <text x="945.0" y="153" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827">4. PHÂN HỆ SHIPPER</text>
+  <text x="945.0" y="172" text-anchor="middle" font-size="11" fill="#374151">Thành viên C - 7 API</text>
+  <line x1="833" y1="184" x2="833" y2="558.0" stroke="#111827" stroke-width="1.35"/>
+  <line x1="833" y1="238.0" x2="846" y2="238.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="846" y="204" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="855" y="224" font-size="11.8" font-weight="700" fill="#111827">4.1 Hạn mức, đơn chờ</text>
+  <text x="855" y="242" font-size="10.6" fill="#374151">Đếm Active/2 (QT02), FIFO</text>
+  <text x="855" y="259" font-size="10" font-family="Consolas,monospace" fill="#4b5563">GET /status, /available-orders</text>
+  <line x1="833" y1="318.0" x2="846" y2="318.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="846" y="284" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="855" y="304" font-size="11.8" font-weight="700" fill="#111827">4.2 Nhận đơn</text>
+  <text x="855" y="322" font-size="10.6" fill="#374151">Version Order + Shipper -&gt; 409</text>
+  <text x="855" y="339" font-size="10" font-family="Consolas,monospace" fill="#4b5563">POST /shipper/orders/{id}/accept</text>
+  <line x1="833" y1="398.0" x2="846" y2="398.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="846" y="364" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="855" y="384" font-size="11.8" font-weight="700" fill="#111827">4.3 Lấy hàng tại quán</text>
+  <text x="855" y="402" font-size="10.6" fill="#374151">Chỉ khi quán báo Ready</text>
+  <text x="855" y="419" font-size="10" font-family="Consolas,monospace" fill="#4b5563">POST /shipper/orders/{id}/pickup</text>
+  <line x1="833" y1="478.0" x2="846" y2="478.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="846" y="444" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="855" y="464" font-size="11.8" font-weight="700" fill="#111827">4.4 Mã 6 số (QT03)</text>
+  <text x="855" y="482" font-size="10.6" fill="#374151">FixedTimeEquals; sai 5 -&gt; Failed</text>
+  <text x="855" y="499" font-size="10" font-family="Consolas,monospace" fill="#4b5563">POST /confirm-delivery</text>
+  <line x1="833" y1="558.0" x2="846" y2="558.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="846" y="524" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="855" y="544" font-size="11.8" font-weight="700" fill="#111827">4.5 Báo giao thất bại</text>
+  <text x="855" y="562" font-size="10.6" fill="#374151">Bắt buộc lý do, giải phóng chỗ</text>
+  <text x="855" y="579" font-size="10" font-family="Consolas,monospace" fill="#4b5563">POST /shipper/orders/{id}/fail</text>
+  <line x1="1211.0" y1="106" x2="1211.0" y2="130" stroke="#111827" stroke-width="1.6"/>
+  <rect x="1086" y="130" width="250" height="54" rx="3" fill="#f3f4f6" stroke="#111827" stroke-width="1.8"/>
+  <text x="1211.0" y="153" text-anchor="middle" font-size="12.5" font-weight="700" fill="#111827">5. PHÂN HỆ QUẢN TRỊ</text>
+  <text x="1211.0" y="172" text-anchor="middle" font-size="11" fill="#374151">Admin - A, B, C - 16 API</text>
+  <line x1="1099" y1="184" x2="1099" y2="558.0" stroke="#111827" stroke-width="1.35"/>
+  <line x1="1099" y1="238.0" x2="1112" y2="238.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="1112" y="204" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="1121" y="224" font-size="11.8" font-weight="700" fill="#111827">5.1 Duyệt quán (QT10) - A</text>
+  <text x="1121" y="242" font-size="10.6" fill="#374151">PendingApproval -&gt; Approved</text>
+  <text x="1121" y="259" font-size="10" font-family="Consolas,monospace" fill="#4b5563">/admin/restaurants/{id}/approve</text>
+  <line x1="1099" y1="318.0" x2="1112" y2="318.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="1112" y="284" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="1121" y="304" font-size="11.8" font-weight="700" fill="#111827">5.2 Khoá tài khoản (QT12) - A</text>
+  <text x="1121" y="322" font-size="10.6" fill="#374151">Thu hồi token, chặn ngay</text>
+  <text x="1121" y="339" font-size="10" font-family="Consolas,monospace" fill="#4b5563">/admin/users/{id}/lock|unlock</text>
+  <line x1="1099" y1="398.0" x2="1112" y2="398.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="1112" y="364" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="1121" y="384" font-size="11.8" font-weight="700" fill="#111827">5.3 Kiểm duyệt - B</text>
+  <text x="1121" y="402" font-size="10.6" fill="#374151">Voucher toàn sàn; ẩn đánh giá</text>
+  <text x="1121" y="419" font-size="10" font-family="Consolas,monospace" fill="#4b5563">/admin/vouchers, /reviews/{id}/hide</text>
+  <line x1="1099" y1="478.0" x2="1112" y2="478.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="1112" y="444" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="1121" y="464" font-size="11.8" font-weight="700" fill="#111827">5.4 Phân xử khiếu nại - C</text>
+  <text x="1121" y="482" font-size="10.6" fill="#374151">1 Admin giữ; hoàn &lt;= tổng đơn</text>
+  <text x="1121" y="499" font-size="10" font-family="Consolas,monospace" fill="#4b5563">/admin/disputes/{id}/resolve</text>
+  <line x1="1099" y1="558.0" x2="1112" y2="558.0" stroke="#111827" stroke-width="1.35"/>
+  <rect x="1112" y="524" width="224" height="68" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="1121" y="544" font-size="11.8" font-weight="700" fill="#111827">5.5 Dashboard - C</text>
+  <text x="1121" y="562" font-size="10.6" fill="#374151">Tỉ lệ giao, GMV, tỉ lệ khiếu nại</text>
+  <text x="1121" y="579" font-size="10" font-family="Consolas,monospace" fill="#4b5563">GET /admin/dashboard</text>
+  <rect x="22" y="618" width="1314" height="182" rx="4" fill="#ffffff" stroke="#111827" stroke-width="1.5"/>
+  <rect x="22" y="618" width="1314" height="30" rx="3" fill="#f3f4f6" stroke="#111827" stroke-width="1.2"/>
+  <text x="679.0" y="638" text-anchor="middle" font-size="12.2" font-weight="700" fill="#111827">LUỒNG NGHIỆP VỤ XUYÊN SUỐT 1 ĐƠN HÀNG (4 VAI TRÒ)</text>
+  <rect x="37.0" y="662" width="146.5" height="62" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="110.25" y="681" text-anchor="middle" font-size="11.2" font-weight="700" fill="#111827">0. Admin duyệt quán</text>
+  <text x="110.25" y="699" text-anchor="middle" font-size="10.6" font-family="Consolas,monospace" fill="#111827">Approved</text>
+  <text x="110.25" y="715" text-anchor="middle" font-size="10" fill="#4b5563">QT10</text>
+  <line x1="185.5" y1="693.0" x2="192.5" y2="693.0" stroke="#111827" stroke-width="1.5"/>
+  <polygon points="197.5,693.0 190.5,688.5 190.5,697.5" fill="#111827"/>
+  <rect x="199.5" y="662" width="146.5" height="62" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="272.75" y="681" text-anchor="middle" font-size="11.2" font-weight="700" fill="#111827">1. Khách đặt đơn</text>
+  <text x="272.75" y="699" text-anchor="middle" font-size="10.6" font-family="Consolas,monospace" fill="#111827">Pending</text>
+  <text x="272.75" y="715" text-anchor="middle" font-size="10" fill="#4b5563">QT01, QT05, QT09</text>
+  <line x1="348.0" y1="693.0" x2="355.0" y2="693.0" stroke="#111827" stroke-width="1.5"/>
+  <polygon points="360.0,693.0 353.0,688.5 353.0,697.5" fill="#111827"/>
+  <rect x="362.0" y="662" width="146.5" height="62" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="435.25" y="681" text-anchor="middle" font-size="11.2" font-weight="700" fill="#111827">2. Quán nhận đơn</text>
+  <text x="435.25" y="699" text-anchor="middle" font-size="10.6" font-family="Consolas,monospace" fill="#111827">Preparing</text>
+  <text x="435.25" y="715" text-anchor="middle" font-size="10" fill="#4b5563">Hoặc từ chối có lý do</text>
+  <line x1="510.5" y1="693.0" x2="517.5" y2="693.0" stroke="#111827" stroke-width="1.5"/>
+  <polygon points="522.5,693.0 515.5,688.5 515.5,697.5" fill="#111827"/>
+  <rect x="524.5" y="662" width="146.5" height="62" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="597.75" y="681" text-anchor="middle" font-size="11.2" font-weight="700" fill="#111827">3. Shipper nhận</text>
+  <text x="597.75" y="699" text-anchor="middle" font-size="10.6" font-family="Consolas,monospace" fill="#111827">Gán ShipperId</text>
+  <text x="597.75" y="715" text-anchor="middle" font-size="10" fill="#4b5563">QT02 &lt;= 2, Version</text>
+  <line x1="673.0" y1="693.0" x2="680.0" y2="693.0" stroke="#111827" stroke-width="1.5"/>
+  <polygon points="685.0,693.0 678.0,688.5 678.0,697.5" fill="#111827"/>
+  <rect x="687.0" y="662" width="146.5" height="62" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="760.25" y="681" text-anchor="middle" font-size="11.2" font-weight="700" fill="#111827">4. Quán nấu xong</text>
+  <text x="760.25" y="699" text-anchor="middle" font-size="10.6" font-family="Consolas,monospace" fill="#111827">ReadyForPickup</text>
+  <text x="760.25" y="715" text-anchor="middle" font-size="10" fill="#4b5563">Báo sẵn sàng lấy</text>
+  <line x1="835.5" y1="693.0" x2="842.5" y2="693.0" stroke="#111827" stroke-width="1.5"/>
+  <polygon points="847.5,693.0 840.5,688.5 840.5,697.5" fill="#111827"/>
+  <rect x="849.5" y="662" width="146.5" height="62" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="922.75" y="681" text-anchor="middle" font-size="11.2" font-weight="700" fill="#111827">5. Shipper lấy hàng</text>
+  <text x="922.75" y="699" text-anchor="middle" font-size="10.6" font-family="Consolas,monospace" fill="#111827">Delivering</text>
+  <text x="922.75" y="715" text-anchor="middle" font-size="10" fill="#4b5563">Bắt đầu giao</text>
+  <line x1="998.0" y1="693.0" x2="1005.0" y2="693.0" stroke="#111827" stroke-width="1.5"/>
+  <polygon points="1010.0,693.0 1003.0,688.5 1003.0,697.5" fill="#111827"/>
+  <rect x="1012.0" y="662" width="146.5" height="62" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="1085.25" y="681" text-anchor="middle" font-size="11.2" font-weight="700" fill="#111827">6. Nhập mã 6 số</text>
+  <text x="1085.25" y="699" text-anchor="middle" font-size="10.6" font-family="Consolas,monospace" fill="#111827">Delivered</text>
+  <text x="1085.25" y="715" text-anchor="middle" font-size="10" fill="#4b5563">QT03, sai 5 -&gt; Failed</text>
+  <line x1="1160.5" y1="693.0" x2="1167.5" y2="693.0" stroke="#111827" stroke-width="1.5"/>
+  <polygon points="1172.5,693.0 1165.5,688.5 1165.5,697.5" fill="#111827"/>
+  <rect x="1174.5" y="662" width="146.5" height="62" rx="3" fill="#ffffff" stroke="#111827" stroke-width="1.25"/>
+  <text x="1247.75" y="681" text-anchor="middle" font-size="11.2" font-weight="700" fill="#111827">7. Đánh giá / khiếu nại</text>
+  <text x="1247.75" y="699" text-anchor="middle" font-size="10.6" font-family="Consolas,monospace" fill="#111827">Review / Dispute</text>
+  <text x="1247.75" y="715" text-anchor="middle" font-size="10" fill="#4b5563">QT11, trong 24 giờ</text>
+  <line x1="38" y1="738" x2="1320" y2="738" stroke="#9ca3af" stroke-width="1" stroke-dasharray="5,5"/>
+  <text x="679.0" y="760" text-anchor="middle" font-size="11.3" font-weight="600" fill="#111827">3 ràng buộc đề tài: R1/QT01 (1 đơn = 1 quán) - R2/QT02 (Shipper &lt;= 2 đơn hoạt động) - R3/QT03 (mã 6 số ẩn khỏi OrderDto, sai 5 lần -&gt; DeliveryFailed)</text>
+  <text x="679.0" y="781" text-anchor="middle" font-size="11" font-style="italic" fill="#4b5563">Ngoài phạm vi OOSD: giao diện Web/Mobile, thanh toán trực tuyến, upload ảnh, thông báo thời gian thực, chat hỗ trợ.</text>
+</svg>
+        </div>
+      </div>
+
+      <h3>Bảng Mô Tả Chi Tiết 5 Phân Hệ Tính Năng (Đọc Nhanh Cho Cả Nhóm)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Phân hệ</th>
+              <th>Vai trò &amp; Phụ trách</th>
+              <th>Các tính năng cụ thể trong FoodHub OOSD</th>
+              <th>Số UC / API</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. Tài khoản &amp; Bảo mật</strong></td>
+              <td>Tất cả 4 vai trò<br><span class="badge badge-a">A - Khung</span></td>
+              <td>
+                Đăng ký 3 vai trò (Khách hàng, Chủ quán kèm tạo quán chờ duyệt <code>PendingApproval</code>, Shipper); đăng nhập kiểm <code>Argon2id</code> cấp Access Token JWT (15 phút) + Refresh Token (7 ngày lưu băm SHA-256); xoay vòng token chống đánh cắp (reuse detection); đăng xuất thu hồi phiên (<code>204</code>); xem hồ sơ (<code>/me</code>); chặn ngay token của tài khoản bị khoá qua <code>OnTokenValidated</code>; Rate Limiting <code>429 TOO_MANY_REQUESTS</code>.
+              </td>
+              <td style="white-space:nowrap;"><code>UC01</code><br><strong>7 API</strong></td>
+            </tr>
+            <tr>
+              <td><strong>2. Khách hàng</strong></td>
+              <td>Customer<br><span class="badge badge-a">A - Kiệt</span></td>
+              <td>
+                Tìm kiếm, lọc và phân trang danh sách quán đã duyệt (chỉ hiện quán <code>Approved</code>, kèm sao trung bình); xem thực đơn và đánh giá công khai; quản lý giỏ hàng 1-1 theo <strong>QT01</strong> (<code>replaceCart=true</code>); đặt đơn COD phí ship 15.000đ, đóng băng tên/giá món (<strong>QT05</strong>) và áp mã giảm giá tuỳ chọn (<strong>QT09</strong>); theo dõi đơn, xem timeline (<code>UC09</code>), xem riêng mã 6 số (<strong>QT03</strong>), huỷ khi <code>Pending</code>, đánh giá sau <code>Delivered</code> (<code>UC22</code>), gửi/rút khiếu nại (<code>UC24</code>).
+              </td>
+              <td style="white-space:nowrap;"><code>UC02-UC09</code><br><code>UC20,22,24</code><br><strong>18 API</strong></td>
+            </tr>
+            <tr>
+              <td><strong>3. Chủ quán ăn</strong></td>
+              <td>RestaurantOwner<br><span class="badge badge-b">B - Dũng</span></td>
+              <td>
+                Xem thông tin quán, trạng thái duyệt và thực đơn; đóng/mở cửa thời gian thực (chỉ mở được sau khi Admin duyệt - <strong>QT10</strong>); thêm, sửa tên/giá, ẩn/hiện món; lọc đơn theo trạng thái; nhận đơn (<code>Pending -&gt; Preparing</code>), từ chối kèm lý do bắt buộc, báo nấu xong (<code>Preparing -&gt; ReadyForPickup</code>); quản lý mã giảm giá riêng của quán (Strategy <code>DiscountPolicy</code>); phản hồi đánh giá 1 lần; xem thống kê doanh thu/top món bán chạy và xem khiếu nại về quán.
+              </td>
+              <td style="white-space:nowrap;"><code>UC10-UC14</code><br><code>UC21,23,25</code><br><strong>18 API</strong></td>
+            </tr>
+            <tr>
+              <td><strong>4. Shipper</strong></td>
+              <td>Shipper<br><span class="badge badge-c">C - Xoàn</span></td>
+              <td>
+                Xem trạng thái hạn mức đơn đang giữ (<code>ActiveOrderCount / 2</code> - <strong>QT02</strong>), điểm đánh giá trung bình và lịch sử đơn; xem hàng đợi đơn chờ giao sắp theo FIFO; nhận đơn giao có khoá lạc quan kép <code>Version</code> trên cả <code>Orders</code> và <code>Users</code> chống race condition (<code>409 Conflict</code>); xác nhận lấy hàng (<code>ReadyForPickup -&gt; Delivering</code>); nhập mã 6 số khách đọc bằng <code>FixedTimeEquals</code> (sai 5 lần tự chuyển <code>DeliveryFailed</code> - <strong>QT03</strong>) hoặc báo giao thất bại kèm lý do.
+              </td>
+              <td style="white-space:nowrap;"><code>UC15-UC19</code><br><strong>7 API</strong></td>
+            </tr>
+            <tr>
+              <td><strong>5. Quản trị viên (Admin)</strong></td>
+              <td>Admin<br><span class="badge badge-all">A · B · C</span></td>
+              <td>
+                Tách <code>partial class AdminController</code> 3 tệp (0% conflict): <strong>[A]</strong> duyệt/từ chối quán mới (<strong>QT10</strong>) và khoá/mở khoá tài khoản thu hồi ngay toàn bộ <code>RefreshToken</code> (<strong>QT12</strong>); <strong>[B]</strong> tạo/tắt voucher toàn sàn và kiểm duyệt ẩn/hiện đánh giá vi phạm (tự loại khỏi sao trung bình); <strong>[C]</strong> tiếp nhận và phân xử khiếu nại đơn hàng (máy trạng thái 5 trạng thái, <code>Version</code> chống 2 Admin tiếp nhận song song - <strong>QT11</strong>) và xem Dashboard vận hành toàn sàn.
+              </td>
+              <td style="white-space:nowrap;"><code>UC26-UC30</code><br><strong>17 API</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-info">
+        <p>
+          <strong>Phạm vi OOSD (ĐT18):</strong> Dự án tập trung trọn vẹn vào bài toán lõi 4 vai trò, mô hình hướng đối tượng sạch (<code>FoodHub.Domain</code> 0 gói NuGet ngoài), các mẫu thiết kế OOP (Strategy, Template Method, Factory, State, Repository, CQRS), 12 quy tắc nghiệp vụ (<code>QT01-QT12</code>), bảo mật xác thực và kiểm thử tự động qua Scalar UI. Các phần hạ tầng giao diện như <em>Web Frontend, Upload ảnh, Chat thời gian thực, Thanh toán online</em> được tách sang đồ án môn BE/FE.
+        </p>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2>Bộ Tài Liệu Chính Thức (Gọn Gàng · Không Trùng Lặp)</h2>
+      <div class="card-grid-2">
+        <a class="nav-card" href="bao-cao-foodhub.html">
+          <span class="nav-card-num">Chính · Chuẩn mẫu Word IN4211 (ĐT18)</span>
+          <h3 class="nav-card-title">Báo Cáo Bài Tập Lớn Hoàn Chỉnh (Chương 1-5 + Phụ lục A-C)</h3>
+          <p class="nav-card-desc">
+            Đồng bộ 1-1 với tệp Word <code>docs/IN4211-DT18-FoodHub-BaoCao.docx</code> (đúng chuẩn Khoa Công nghệ và Kỹ thuật - ĐH Đồng Tháp), kèm 13 sơ đồ trắng đen chuẩn học thuật (BFD, UML, 2 máy trạng thái, 6 tuần tự), 30 Use Cases, 13 bảng PostgreSQL và 67 API.
+          </p>
+          <span class="nav-card-footer">Mở báo cáo đầy đủ -&gt;</span>
+        </a>
+
+        <a class="nav-card" href="bao-cao-foodhub.html#pl-c">
+          <span class="nav-card-num">Tra cứu Code · Lọc &amp; Tìm tức thì (phím /)</span>
+          <h3 class="nav-card-title">Hợp Đồng 67 REST API, 13 Bảng DB &amp; 45 Mã Lỗi</h3>
+          <p class="nav-card-desc">
+            Tra cứu nhanh toàn bộ 67 endpoint (+<code>/healthz</code>) theo vai trò và HTTP method, từ điển 13 bảng PostgreSQL và 45 mã lỗi RFC 7807 để code &amp; test trực tiếp trên Scalar UI.
+          </p>
+          <span class="nav-card-footer">Mở bảng tra cứu 67 API -&gt;</span>
+        </a>
+
+        <a class="nav-card" href="03-team-rules-commits.html">
+          <span class="nav-card-num">Vận hành nhóm · Chống Conflict &amp; Git</span>
+          <h3 class="nav-card-title">Quy Tắc Nhóm, Ma Trận File &amp; 108 Atomic Commits</h3>
+          <p class="nav-card-desc">
+            10 quy tắc vàng, 5 cơ chế 0% conflict (<code>partial Order</code> + <code>partial AdminController</code> + <code>partial TestData</code>), ma trận quyền sửa file tuyệt đối, bảng tra cứu 1-1 cho 30 UC, danh mục 227 tests, lộ trình 18 PRs (6-6-6) và 108 gợi ý commit.
+          </p>
+          <span class="nav-card-footer">Mở quy tắc &amp; 108 commits -&gt;</span>
+        </a>
+
+        <a class="nav-card" href="04-checklist.html">
+          <span class="nav-card-num">Quản lý tiến độ · Interactive + Excel</span>
+          <h3 class="nav-card-title">Checklist Tương Tác 62 Đầu Việc (T01-T62)</h3>
+          <p class="nav-card-desc">
+            Tick hoàn thành trực tiếp trên trình duyệt (tự lưu localStorage), thanh tiến độ % cập nhật theo 6 Mốc và từng thành viên A/B/C,
+            hỗ trợ Xuất CSV trực tiếp và đồng bộ 1-1 với bảng tính 7 sheet <code>FoodHub_OOSD_Checklist.xlsx</code>.
+          </p>
+          <span class="nav-card-footer">Mở checklist tương tác -&gt;</span>
+        </a>
+
+        <a class="nav-card" href="05-huong-dan-test-api.html" style="grid-column: 1 / -1;">
+          <span class="nav-card-num">Kiểm thử thực tế · Copy JSON + Dữ liệu mẫu Cao Lãnh</span>
+          <h3 class="nav-card-title">Hướng Dẫn &amp; Kịch Bản Test Tay 67 API (+/healthz) Trên Scalar UI</h3>
+          <p class="nav-card-desc">
+            Chạy từng bước liên hoàn từ Đăng ký/Login JWT, Bearer Token, R1/R2/R3, `{idOrSlug}` quán Cao Lãnh, Voucher, Review, Timeline, Khiếu nại tới Admin khoá tài khoản — kèm nút Copy JSON mẫu và checkbox đánh dấu từng API.
+          </p>
+          <span class="nav-card-footer">Mở hướng dẫn test tay 67 API -&gt;</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2>3 Ràng Buộc Bất Biến Cốt Lõi &amp; 3 Nhóm Mở Rộng OOP</h2>
+      <div class="card-grid-3">
+        <article class="inv-card">
+          <span class="badge badge-r">R1 · QT01 &amp; Admin QT10/12 (A)</span>
+          <h3>Một đơn một quán &amp; Quản trị duyệt/khoá</h3>
+          <p>
+            Giỏ và đơn không trộn món 2 quán (<code>replaceCart</code>); quán mới phải được Admin duyệt mới mở bán; khoá tài khoản chặn ngay token hiện hành và thu hồi toàn bộ <code>RefreshToken</code>.
+          </p>
+          <ul>
+            <li><strong>Domain:</strong> <code>Cart.AddItem()</code>, <code>Order.CreateFrom()</code>, <code>Restaurant.BuildSlug()/Approve()</code>, <code>User.Lock()</code>.</li>
+            <li><strong>Mã lỗi:</strong> <code>CART_DIFFERENT_RESTAURANT</code>, <code>RESTAURANT_NOT_APPROVED</code>, <code>ACCOUNT_LOCKED</code>.</li>
+            <li><strong>Kiểm chứng:</strong> 93 Unit Tests của A.</li>
+          </ul>
+        </article>
+
+        <article class="inv-card">
+          <span class="badge badge-r">QT09 · Strategy &amp; Review (B)</span>
+          <h3>Mã giảm giá đa hình &amp; Đánh giá sau giao</h3>
+          <p>
+            <code>DiscountPolicy</code> áp dụng Strategy + Template Method + Factory (<code>%</code> có trần / cố định VNĐ), chống vượt lượt bằng <code>Version</code>; <code>Review</code> chỉ tạo 1 lần sau <code>Delivered</code>, phản hồi 1 lần, ẩn tự loại khỏi sao trung bình.
+          </p>
+          <ul>
+            <li><strong>Domain:</strong> <code>DiscountPolicy</code>, <code>Voucher</code>, <code>VoucherUsage</code>, <code>Review</code>.</li>
+            <li><strong>Mã lỗi:</strong> <code>VOUCHER_ALREADY_USED</code>, <code>VOUCHER_USAGE_LIMIT_REACHED</code>, <code>ORDER_ALREADY_REVIEWED</code>.</li>
+            <li><strong>Kiểm chứng:</strong> 48 Unit Tests của B + 151 bước E2E.</li>
+          </ul>
+        </article>
+
+        <article class="inv-card">
+          <span class="badge badge-r">R2/R3 · Timeline &amp; Dispute QT11 (C)</span>
+          <h3>Hạn mức 2 đơn, Mã 6 số &amp; Khiếu nại</h3>
+          <p>
+            Shipper giữ tối đa 2 đơn active với khoá lạc quan kép <code>Version</code>; mã 6 số <code>private _deliveryCode</code> so sánh <code>FixedTimeEquals</code> (sai 5 lần -&gt; <code>DeliveryFailed</code>); nhật ký <code>OrderStatusHistory</code> và máy trạng thái khiếu nại <code>OrderDispute</code> (24h, hoàn &lt;= tổng đơn, 1 Admin).
+          </p>
+          <ul>
+            <li><strong>Domain:</strong> <code>Shipper.CanAcceptOrder()</code>, <code>Order.ConfirmDelivery()</code>, <code>OrderDispute</code>.</li>
+            <li><strong>Mã lỗi:</strong> <code>SHIPPER_LIMIT_REACHED</code>, <code>CONCURRENT_UPDATE</code>, <code>ORDER_ALREADY_DISPUTED</code>.</li>
+            <li><strong>Kiểm chứng:</strong> 60 Unit + 26 PostgreSQL Integration Tests của C.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2>Khởi Chạy Nhanh Bằng Docker &amp; Scalar UI</h2>
+      <div class="code-block">
+        <div class="code-block-head">
+          <span>PowerShell - Chạy trọn bộ API (8089) + PostgreSQL 16 (5435)</span>
+          <button type="button" class="copy-btn" data-copy>Copy</button>
+        </div>
+        <pre><code># 1. Khởi tạo .env và chạy trọn bộ API (8089) + PostgreSQL 16 (5435)
+Copy-Item .env.example .env
+docker compose up -d --build
+# Scalar UI (Docker):  http://localhost:8089/scalar/v1
+# Scalar UI (Local):   http://localhost:5144/scalar/v1   (dotnet run --project src/FoodHub.API)
+# 201 Unit Tests:      dotnet test FoodHub.slnx --filter "FullyQualifiedName!~Integration"
+# Toàn bộ 227 Tests:   dotnet test FoodHub.slnx
+# E2E 151 bước:        pwsh ./scripts/demo-flow.ps1 -BaseUrl http://localhost:8089</code></pre>
+      </div>
+
+      <h3>9 Tài khoản mẫu &amp; 2 Voucher được seed tự động (Mật khẩu chung: <code>123456</code>)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Vai trò</th>
+              <th>Số điện thoại</th>
+              <th>Họ tên hiển thị</th>
+              <th>Ghi chú kiểm thử</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><span class="badge badge-all">Admin</span></td><td><code>0909000001</code></td><td>Quản trị viên FoodHub</td><td>Duyệt quán, khoá tài khoản, voucher toàn sàn, phân xử khiếu nại, dashboard</td></tr>
+            <tr><td><span class="badge badge-a">Customer</span></td><td><code>0911000001</code></td><td>Nguyễn Minh An</td><td>783 Phạm Hữu Lầu, P.6, TP. Cao Lãnh</td></tr>
+            <tr><td><span class="badge badge-a">Customer</span></td><td><code>0911000002</code></td><td>Trần Gia Bình</td><td>36 Đường 30/4, P.1, TP. Cao Lãnh</td></tr>
+            <tr><td><span class="badge badge-b">RestaurantOwner</span></td><td><code>0901000001</code></td><td>Lê Thị Ba</td><td>Cơm Tấm Ba Tâm - 53 Phạm Hữu Lầu, P.4, Cao Lãnh (<strong>đã duyệt, đang mở</strong>, 4 món, voucher <code>COMTAM15K</code>)</td></tr>
+            <tr><td><span class="badge badge-b">RestaurantOwner</span></td><td><code>0901000002</code></td><td>Phạm Văn Bảy</td><td>Bún Cá Mỹ Tiên - 982 Phạm Hữu Lầu, P.6, Cao Lãnh (<strong>đã duyệt, đang mở</strong>, 3 món)</td></tr>
+            <tr><td><span class="badge badge-b">RestaurantOwner</span></td><td><code>0901000003</code></td><td>Võ Hoàng Nam</td><td>Hương Đồng Quê - 462 Phạm Hữu Lầu, P.6, Cao Lãnh (<strong>đã duyệt, đang đóng cửa</strong> - test <code>RESTAURANT_CLOSED</code>)</td></tr>
+            <tr><td><span class="badge badge-b">RestaurantOwner</span></td><td><code>0901000004</code></td><td>Đặng Thu Hà</td><td>Quán Chay Tịnh Tâm - 657 Phạm Hữu Lầu, P.6, Cao Lãnh (<strong><code>PendingApproval</code></strong> - test Admin duyệt/từ chối)</td></tr>
+            <tr><td><span class="badge badge-c">Shipper</span></td><td><code>0921000001</code></td><td>Nguyễn Quốc Cường</td><td>0/2 đơn đang giữ</td></tr>
+            <tr><td><span class="badge badge-c">Shipper</span></td><td><code>0921000002</code></td><td>Huỳnh Tấn Dũng</td><td>0/2 đơn đang giữ</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:10px;">
+        <strong>Voucher mẫu tự seed:</strong> <code>FOODHUB10</code> (toàn sàn - giảm 10%, trần 30.000đ, đơn từ 40.000đ, 100 lượt) và
+        <code>COMTAM15K</code> (riêng Cơm Tấm Ba Tâm - giảm cố định 15.000đ, đơn từ 45.000đ, 50 lượt).
+      </p>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    <span>FoodHub OOSD (IN4211 · ĐT18) · Clean Architecture .NET 10 + PostgreSQL + Scalar UI</span>
+    <span>Báo cáo HTML: <code>docs/html/bao-cao-foodhub.html</code> · Hướng dẫn test: <code>docs/html/05-huong-dan-test-api.html</code> · Excel: <code>docs/FoodHub_OOSD_Checklist.xlsx</code></span>
+  </footer>
+
+  <script src="assets/docs.js"></script>
+</body>
+</html>

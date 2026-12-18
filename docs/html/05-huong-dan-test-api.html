@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>05. Hướng Dẫn &amp; Bộ Dữ Liệu Test Tay 67 API (+/healthz) - FoodHub OOSD</title>
+  <style>
+    :root {
+      --bg-page: #f5f8fc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #edf3f9;
+      --bg-code: #0f172a;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --border-default: #dce6f1;
+      --border-strong: #c2d4e6;
+      --accent: #4682b4;
+      --accent-strong: #336796;
+      --accent-hover: #244d73;
+      --accent-soft: #eef5fb;
+      --accent-border: #b8d3eb;
+      --sys-bg: #edf3f9; --sys-fg: #334155;
+      --auth-bg: #e0f2fe; --auth-fg: #0369a1;
+      --pub-bg: #f0fdf4; --pub-fg: #15803d;
+      --cust-bg: #dbeafe; --cust-fg: #1d4ed8;
+      --owner-bg: #fef3c7; --owner-fg: #b45309;
+      --ship-bg: #ffedd5; --ship-fg: #9a3412;
+      --adm-bg: #f3e8ff; --adm-fg: #7e22ce;
+      --ok-bg: #dcfce7; --ok-fg: #166534;
+      --err-bg: #fee2e2; --err-fg: #991b1b;
+      --radius-sm: 6px;
+      --radius-md: 12px;
+      --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", Consolas, "Courier New", monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--text-primary);
+      background: var(--bg-page);
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 20px 18px 64px; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-default);
+    }
+    .topbar-inner {
+      max-width: 1180px; margin: 0 auto; padding: 10px 18px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+    }
+    .brand { font-weight: 800; font-size: 15.5px; display: flex; align-items: center; gap: 8px; }
+    .brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; }
+
+    
+    .portal-nav {
+      display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
+    }
+    .portal-nav a {
+      padding: 5px 10px; border-radius: 7px; text-decoration: none;
+      font-size: 13px; font-weight: 600; color: var(--text-secondary);
+      white-space: nowrap; transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .portal-nav a:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .portal-nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent-hover); }
+
+    .progress-wrap { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-secondary); }
+    .progress-track { width: 140px; height: 8px; background: var(--bg-subtle); border-radius: 99px; overflow: hidden; border: 1px solid var(--border-default); }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), #6aa5d6); transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes fhFadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      animation: fhFadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card:first-child {
+      background: linear-gradient(135deg, #ffffff 0%, #f0f6fc 60%, #e5eff9 100%);
+      border-top: 3px solid var(--accent);
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.3; }
+    h2 { margin: 0 0 12px; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+    h3 { margin: 16px 0 8px; font-size: 15px; }
+    p { margin: 0 0 10px; color: var(--text-secondary); }
+
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600;
+      border: 1px solid transparent;
+    }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .pill-accent { background: var(--accent-soft); color: var(--accent-hover); border-color: var(--accent-border); }
+    .pill-neutral { background: var(--bg-subtle); color: var(--text-secondary); border-color: var(--border-default); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+    .callout {
+      background: var(--accent-soft); border: 1px solid var(--accent-border);
+      border-radius: var(--radius-sm); padding: 12px 14px; margin: 10px 0;
+      font-size: 13.5px; color: var(--text-primary);
+    }
+
+    code {
+      font-family: var(--font-mono); font-size: 12.5px;
+      background: var(--bg-subtle); padding: 2px 6px; border-radius: 4px;
+      color: var(--text-primary);
+    }
+    pre {
+      margin: 8px 0 0; padding: 11px 13px; border-radius: var(--radius-sm);
+      background: var(--bg-code); color: #e2e8f0;
+      font-family: var(--font-mono); font-size: 12.2px; line-height: 1.5;
+      overflow-x: auto; position: relative;
+    }
+
+    .btn {
+      font-family: inherit; font-size: 12.5px; font-weight: 600;
+      padding: 6px 11px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong); background: var(--bg-surface); color: var(--text-primary);
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+    .btn:hover { background: var(--bg-subtle); border-color: var(--accent); }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent-strong); color: #fff; border-color: var(--accent-strong); }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-sm { padding: 3px 8px; font-size: 11.8px; }
+    .btn[aria-pressed="true"] { background: var(--accent-hover); color: #fff; border-color: var(--accent-hover); }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border-default); vertical-align: top; }
+    th { background: var(--bg-subtle); font-weight: 700; color: var(--text-primary); }
+    .table-wrap { overflow-x: auto; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .search-box {
+      padding: 7px 11px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+      font-family: inherit; font-size: 13.5px; min-width: 240px; flex: 1; max-width: 340px;
+    }
+
+    .flow-section { margin-top: 22px; }
+    .flow-head {
+      padding: 12px 16px; border-radius: var(--radius-sm);
+      background: var(--bg-subtle); border-left: 4px solid var(--accent);
+      margin-bottom: 10px;
+    }
+    .flow-head h3 { margin: 0 0 4px; font-size: 15.5px; }
+    .flow-head p { margin: 0; font-size: 13px; }
+
+    .api-item {
+      border: 1px solid var(--border-default); border-radius: var(--radius-sm);
+      padding: 12px 14px; margin-bottom: 8px; background: var(--bg-surface);
+      transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+    }
+    .api-item:hover { border-color: var(--accent-border); transform: translateY(-1px); box-shadow: 0 6px 16px rgba(70, 130, 180, 0.10); }
+    .api-item.done { background: #f4f8fc; border-color: var(--border-strong); opacity: 0.86; }
+    .api-item.done:hover { transform: none; box-shadow: none; }
+    .api-top {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    }
+    .api-left { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .step-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-weight: 700; font-size: 12.5px; color: var(--text-muted); }
+    .step-check input { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; }
+
+    .method {
+      font-family: var(--font-mono); font-size: 11.5px; font-weight: 700;
+      padding: 2px 7px; border-radius: 4px; text-transform: uppercase;
+    }
+    .m-GET { background: #dbeafe; color: #1e40af; }
+    .m-POST { background: #dcfce7; color: #166534; }
+    .m-PUT { background: #fef3c7; color: #92400e; }
+    .m-DELETE { background: #fee2e2; color: #991b1b; }
+
+    .endpoint { font-family: var(--font-mono); font-size: 13px; font-weight: 700; word-break: break-all; }
+    .role-tag { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+    .r-sys { background: var(--sys-bg); color: var(--sys-fg); }
+    .r-auth { background: var(--auth-bg); color: var(--auth-fg); }
+    .r-pub { background: var(--pub-bg); color: var(--pub-fg); }
+    .r-cust { background: var(--cust-bg); color: var(--cust-fg); }
+    .r-owner { background: var(--owner-bg); color: var(--owner-fg); }
+    .r-ship { background: var(--ship-bg); color: var(--ship-fg); }
+    .r-adm { background: var(--adm-bg); color: var(--adm-fg); }
+
+    .api-desc { margin: 7px 0 0; font-size: 13.5px; color: var(--text-primary); }
+    .api-meta { margin: 5px 0 0; font-size: 12.5px; color: var(--text-secondary); }
+    .payload-wrap { margin-top: 8px; }
+    .payload-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .toast {
+      position: fixed; right: 18px; bottom: 18px; z-index: 90;
+      background: var(--accent-hover); color: #fff;
+      padding: 9px 15px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+      display: none; box-shadow: 0 8px 22px rgba(36, 77, 115, 0.28);
+      animation: toastIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .scroll-progress {
+      position: fixed; top: 0; left: 0; width: 100%; height: 2.5px; z-index: 50;
+      background: linear-gradient(90deg, var(--accent-hover), var(--accent), #74a9d8);
+      transform-origin: left center; transform: scaleX(0); pointer-events: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    @media (max-width: 640px) {
+      .card { padding: 14px; }
+      .progress-track { width: 96px; }
+    }
+    @media print {
+      .topbar, .toolbar, .btn { display: none !important; }
+      .api-item { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html" style="text-decoration:none;color:inherit;">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>FoodHub OOSD · Test 67 API</span>
+      </a>
+      <nav class="portal-nav" aria-label="Điều hướng tài liệu chính">
+        <a href="index.html">Tổng quan</a>
+        <a href="bao-cao-foodhub.html">Báo cáo IN4211</a>
+        <a href="03-team-rules-commits.html">Quy tắc &amp; 108 Commits</a>
+        <a href="04-checklist.html">Checklist 62 việc</a>
+        <a href="05-huong-dan-test-api.html" aria-current="page">Test 67 API</a>
+      </nav>
+      <div class="progress-wrap" aria-live="polite">
+        <span id="progress-text">Đã test: 0 / 68</span>
+        <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progress-bar"></div></div>
+        <button type="button" class="btn btn-sm" id="reset-progress">Xoá dấu tick</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h1>Kịch Bản &amp; Bộ Dữ Liệu Test Tay Toàn Bộ 68 Endpoints</h1>
+      <p>
+        Tài liệu độc lập (mở offline bằng trình duyệt) hướng dẫn chạy và test tay theo đúng thứ tự liên hoàn cho cả 4 vai trò:
+        <strong>Khách hàng</strong>, <strong>Chủ quán</strong>, <strong>Shipper</strong> và <strong>Quản trị viên</strong>.
+      </p>
+      <div class="badges">
+        <span class="pill pill-ok">Đã chạy kiểm chứng live: 68/68 endpoints (117 HTTP checks PASS)</span>
+        <span class="pill pill-ok">227/227 Automated Tests PASS (201 Unit + 26 PostgreSQL)</span>
+        <span class="pill pill-accent">Argon2id (19 MiB, 2 vòng) + JWT HS256</span>
+        <span class="pill pill-neutral">4 quán thật Cao Lãnh · 9 tài khoản seed · 2 voucher</span>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="card">
+        <h2>1. Bật Server &amp; Mở Scalar UI</h2>
+        <p><strong>Cách A - Docker (khuyên dùng, tự bật PostgreSQL 16 + API):</strong></p>
+        <pre id="cmd-docker">Copy-Item .env.example .env
+docker compose down -v
+docker compose up -d --build</pre>
+        <div style="margin-top:6px;"><button type="button" class="btn btn-sm copy-btn" data-copy-target="cmd-docker">Copy lệnh Docker</button></div>
+
+        <p style="margin-top:12px;"><strong>Mở giao diện Scalar UI để bấm test:</strong></p>
+        <ul>
+          <li>Docker: <code>http://localhost:8089/scalar/v1</code></li>
+          <li>Chạy trực tiếp (<code>dotnet run --project src/FoodHub.API</code>): <code>http://localhost:5144/scalar/v1</code></li>
+        </ul>
+        <div class="callout">
+          <strong>Cách dán Token trên Scalar:</strong> Sau khi gọi <code>POST /api/auth/login</code>, copy chuỗi <code>accessToken</code> -> bấm nút <strong>Authentication</strong> (góc trên phải/trái trong Scalar) -> chọn <strong>Bearer</strong> -> dán token vào -> bấm request cần test.
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Quy Tắc Bắt Buộc Khi Tự Nhập JSON</h2>
+        <ul>
+          <li><strong>Thời gian PostgreSQL UTC:</strong> Mọi ngày giờ (<code>startsAt</code>, <code>expiresAt</code>, <code>from</code>, <code>to</code>) phải có chữ <code>Z</code> cuối chuỗi, ví dụ <code>2026-12-18T00:00:00Z</code>.</li>
+          <li><strong>Số điện thoại chuẩn VN:</strong> Đủ 10 số, đầu mạng VN (<code>032..039</code>, <code>052/055/056/058/059</code>, <code>070/076..079</code>, <code>081..089</code>, <code>090..094/096..099</code>).</li>
+          <li><strong>Enum (truyền dạng chuỗi):</strong>
+            <ul>
+              <li><code>DiscountType</code>: <code>"Percentage"</code> | <code>"FixedAmount"</code></li>
+              <li><code>DisputeReason</code>: <code>"WrongItems"</code> | <code>"MissingItems"</code> | <code>"DamagedFood"</code> | <code>"PoorQuality"</code> | <code>"Other"</code></li>
+              <li><code>OrderStatus</code>: <code>Pending</code>, <code>Preparing</code>, <code>ReadyForPickup</code>, <code>Delivering</code>, <code>Delivered</code>, <code>Cancelled</code>, <code>DeliveryFailed</code></li>
+              <li><code>RestaurantApprovalStatus</code>: <code>PendingApproval</code>, <code>Approved</code>, <code>Rejected</code></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Tài Khoản &amp; Voucher Mẫu (Mật khẩu chung: <code>123456</code>)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Vai trò</th>
+              <th>SĐT đăng nhập</th>
+              <th>Tên hiển thị / Quán Cao Lãnh</th>
+              <th>Ghi chú khi test</th>
+              <th>Thao tác nhanh</th>
+            </tr>
+          </thead>
+          <tbody id="accounts-body"></tbody>
+        </table>
+      </div>
+      <p style="margin-top:10px;margin-bottom:0;">
+        <strong>2 Voucher có sẵn:</strong>
+        <code>FOODHUB10</code> (toàn sàn - giảm 10%, trần 30.000đ, đơn >= 40.000đ) ·
+        <code>COMTAM15K</code> (riêng <em>Cơm Tấm Ba Tâm</em> - giảm 15.000đ, đơn >= 45.000đ).
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>4. Lộ Trình Test Tay Đủ 68 Endpoints (Bấm Theo Thứ Tự 0 -> 67)</h2>
+      <div class="toolbar">
+        <div class="filter-row" role="group" aria-label="Lọc theo phân hệ">
+          <button type="button" class="btn filter-btn" data-filter="all" aria-pressed="true">Tất cả (68)</button>
+          <button type="button" class="btn filter-btn" data-filter="auth" aria-pressed="false">Hệ thống &amp; Auth (8)</button>
+          <button type="button" class="btn filter-btn" data-filter="pub" aria-pressed="false">Công khai (4)</button>
+          <button type="button" class="btn filter-btn" data-filter="cust" aria-pressed="false">Khách hàng (15)</button>
+          <button type="button" class="btn filter-btn" data-filter="owner" aria-pressed="false">Chủ quán (18)</button>
+          <button type="button" class="btn filter-btn" data-filter="ship" aria-pressed="false">Shipper (7)</button>
+          <button type="button" class="btn filter-btn" data-filter="adm" aria-pressed="false">Admin (16)</button>
+          <button type="button" class="btn filter-btn" data-filter="todo" aria-pressed="false">Chưa tick</button>
+        </div>
+        <input type="search" id="search-input" class="search-box" placeholder="Tìm endpoint, mã lỗi, vai trò... (phím /)" aria-label="Tìm API" />
+      </div>
+
+      <div id="flows-container"></div>
+    </section>
+
+    <section class="card">
+      <h2>5. Bảng Thử Nhanh Các Ca Lỗi Quan Trọng (Phục Vụ Chấm Bài / Demo)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Tình huống thử</th><th>Endpoint</th><th>HTTP</th><th>Mã lỗi (<code>code</code>)</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Đăng ký SĐT không đúng chuẩn VN (vd <code>0123456789</code>)</td><td><code>POST /api/auth/register/customer</code></td><td><code>400</code></td><td><code>VALIDATION_ERROR</code></td></tr>
+            <tr><td>R1: Thêm món quán khác khi giỏ đang có món (<code>replaceCart: false</code>)</td><td><code>POST /api/cart/items</code></td><td><code>400</code></td><td><code>CART_DIFFERENT_RESTAURANT</code></td></tr>
+            <tr><td>Đặt món / thêm giỏ khi quán đang đóng (vd <em>Hương Đồng Quê</em>)</td><td><code>POST /api/cart/items</code></td><td><code>400</code></td><td><code>RESTAURANT_CLOSED</code></td></tr>
+            <tr><td>Chủ quán chưa duyệt (<code>0901000004</code>) bấm mở cửa</td><td><code>POST /api/my-restaurant/open</code></td><td><code>400</code></td><td><code>RESTAURANT_NOT_APPROVED</code></td></tr>
+            <tr><td>Người dùng khác / khách bấm API <code>/api/admin/*</code></td><td><code>GET /api/admin/dashboard</code></td><td><code>403</code></td><td><code>FORBIDDEN</code></td></tr>
+            <tr><td>Khách / Chủ quán xem đơn hoặc khiếu nại của người khác (IDOR)</td><td><code>GET /api/orders/{orderId}</code></td><td><code>404</code></td><td><code>NOT_FOUND</code></td></tr>
+            <tr><td>R2: Shipper 2 nhận đơn đã có người nhận; hoặc Shipper 1 nhận đơn thứ 3</td><td><code>POST /api/shipper/orders/{id}/accept</code></td><td><code>409</code></td><td><code>ORDER_ALREADY_TAKEN</code> / <code>SHIPPER_LIMIT_REACHED</code></td></tr>
+            <tr><td>Dùng lại mã giảm giá lần 2; hoặc khiếu nại/đánh giá đơn lần 2</td><td><code>POST /api/orders</code> / <code>/dispute</code></td><td><code>409</code></td><td><code>VOUCHER_ALREADY_USED</code> / <code>ORDER_ALREADY_DISPUTED</code></td></tr>
+            <tr><td>R3: Shipper nhập sai mã 6 số lần thứ 5</td><td><code>POST /api/shipper/orders/{id}/confirm-delivery</code></td><td><code>200</code></td><td>Chuyển <code>DeliveryFailed</code>, trả suất cho shipper</td></tr>
+            <tr><td>Admin khoá user -> token cũ gọi <code>/me</code> bị chặn ngay; login lại bị cấm</td><td><code>GET /api/auth/me</code> / <code>POST /auth/login</code></td><td><code>401</code> / <code>403</code></td><td><code>UNAUTHORIZED</code> / <code>ACCOUNT_LOCKED</code></td></tr>
+            <tr><td>Admin hoàn tiền vượt quá tổng đơn</td><td><code>POST /api/admin/disputes/{id}/resolve</code></td><td><code>400</code></td><td><code>REFUND_EXCEEDS_ORDER_TOTAL</code></td></tr>
+            <tr><td>Bấm login hoặc nhập mã R3 quá 20 lần/phút</td><td><code>POST /api/auth/login</code> / <code>confirm-delivery</code></td><td><code>429</code></td><td><code>TOO_MANY_REQUESTS</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "foodhub-manual-api-checks-v1";
+
+      const ACCOUNTS = [
+        { role: "Admin", cls: "r-adm", phone: "0909000001", name: "Quản trị viên FoodHub", note: "Duyệt quán, khoá tài khoản, voucher sàn, review, khiếu nại, dashboard" },
+        { role: "Customer", cls: "r-cust", phone: "0911000001", name: "Nguyễn Minh An (783 Phạm Hữu Lầu, P.6)", note: "Khách chính để test giỏ, đặt đơn #1, xem mã 6 số, review, khiếu nại" },
+        { role: "Customer", cls: "r-cust", phone: "0911000002", name: "Trần Gia Bình (36 Đường 30/4, P.1)", note: "Khách thứ 2 để test IDOR (404), rút khiếu nại, khoá tài khoản (401/403)" },
+        { role: "Owner #1", cls: "r-owner", phone: "0901000001", name: "Lê Thị Ba · Cơm Tấm Ba Tâm (53 Phạm Hữu Lầu)", note: "Approved, Đang mở, 4 món, voucher COMTAM15K" },
+        { role: "Owner #2", cls: "r-owner", phone: "0901000002", name: "Phạm Văn Bảy · Bún Cá Mỹ Tiên (982 Phạm Hữu Lầu)", note: "Approved, Đang mở, 3 món (dùng để test R1 khác quán)" },
+        { role: "Owner #3", cls: "r-owner", phone: "0901000003", name: "Võ Hoàng Nam · Hương Đồng Quê (462 Phạm Hữu Lầu)", note: "Approved, Đang đóng (dùng để test 400 RESTAURANT_CLOSED)" },
+        { role: "Owner #4", cls: "r-owner", phone: "0901000004", name: "Đặng Thu Hà · Quán Chay Tịnh Tâm (657 Phạm Hữu Lầu)", note: "PendingApproval (ẩn khỏi catalog, dùng để test Admin duyệt quán)" },
+        { role: "Shipper #1", cls: "r-ship", phone: "0921000001", name: "Nguyễn Quốc Cường", note: "Shipper chính để nhận đơn #1, lấy hàng, nhập mã 6 số" },
+        { role: "Shipper #2", cls: "r-ship", phone: "0921000002", name: "Huỳnh Tấn Dũng", note: "Shipper #2 dùng để test tranh đơn 409 ORDER_ALREADY_TAKEN" }
+      ];
+
+      const FLOWS = [
+        {
+          id: "flow-1",
+          title: "Flow 1. Kiểm Tra Hệ Thống & Tài Khoản (8 endpoints: #0 - #7)",
+          desc: "Kiểm tra server sống (/healthz), thử đăng ký mới (có kiểm Regex SĐT Việt Nam + Argon2id), đăng nhập lấy Access Token JWT (15 phút) và xoay vòng Refresh Token (7 ngày).",
+          items: [
+            { num: 0, group: "auth", method: "GET", path: "/healthz", role: "Công khai", cls: "r-sys", desc: "Kiểm tra API khởi động thành công.", meta: "Kỳ vọng: 200 OK {\"status\":\"Healthy\"}.", body: null },
+            { num: 1, group: "auth", method: "POST", path: "/api/auth/register/customer", role: "Công khai", cls: "r-auth", desc: "Đăng ký khách hàng mới. Hệ thống kiểm tra Regex 10 số nhà mạng VN và băm mật khẩu Argon2id.", meta: "Thử sai SĐT (\"0123456789\") -> 400 VALIDATION_ERROR; SĐT đúng -> 200 OK kèm token.", body: { fullName: "Lê Văn Test", phone: "0912345678", password: "123456", defaultAddress: "12 Nguyễn Huệ, P.1, Cao Lãnh" } },
+            { num: 2, group: "auth", method: "POST", path: "/api/auth/register/shipper", role: "Công khai", cls: "r-auth", desc: "Đăng ký shipper mới.", meta: "Kỳ vọng: 200 OK, role = Shipper.", body: { fullName: "Trần Shipper Mới", phone: "0922345678", password: "123456" } },
+            { num: 3, group: "auth", method: "POST", path: "/api/auth/register/restaurant", role: "Công khai", cls: "r-auth", desc: "Đăng ký chủ quán mới (tạo kèm quán ở trạng thái PendingApproval, chưa hiển thị cho khách).", meta: "Giữ lại tên quán này để test Admin từ chối ở bước #54.", body: { fullName: "Nguyễn Chủ Mới", phone: "0902345678", password: "123456", restaurantName: "Quán Trà Sữa Đồng Tháp", restaurantAddress: "20 Lý Thường Kiệt, P.1, Cao Lãnh" } },
+            { num: 4, group: "auth", method: "POST", path: "/api/auth/login", role: "Công khai", cls: "r-auth", desc: "Đăng nhập bằng tài khoản khách An (0911000001). Copy accessToken dán vào nút Authentication -> Bearer của Scalar.", meta: "Kỳ vọng: 200 OK gồm accessToken + refreshToken. Thử sai pass -> 400 INVALID_CREDENTIALS.", body: { phone: "0911000001", password: "123456" } },
+            { num: 5, group: "auth", method: "GET", path: "/api/auth/me", role: "Đã đăng nhập", cls: "r-auth", desc: "Xem thông tin user hiện tại từ token JWT.", meta: "Kỳ vọng: 200 OK (Khách có defaultAddress, Chủ quán có restaurantId/restaurantName/restaurantSlug).", body: null },
+            { num: 6, group: "auth", method: "POST", path: "/api/auth/refresh", role: "Công khai", cls: "r-auth", desc: "Xoay vòng Refresh Token (dùng refreshToken lấy ở bước #1 để không ảnh hưởng phiên chính). Token cũ lập tức hết hiệu lực.", meta: "Gửi lại refreshToken cũ lần 2 -> 401 UNAUTHORIZED (reuse detection tự thu hồi toàn bộ phiên).", body: { refreshToken: "<DAN_REFRESH_TOKEN_VAO_DAY>" } },
+            { num: 7, group: "auth", method: "POST", path: "/api/auth/logout", role: "Công khai", cls: "r-auth", desc: "Đăng xuất và thu hồi Refresh Token mới vừa nhận ở bước #6.", meta: "Kỳ vọng: 204 No Content.", body: { refreshToken: "<DAN_REFRESH_TOKEN_MOI_VAO_DAY>" } }
+          ]
+        },
+        {
+          id: "flow-2",
+          title: "Flow 2. Công Khai: Xem Quán Cao Lãnh, Thực Đơn, Đánh Giá & Voucher (#8 - #11)",
+          desc: "Kiểm tra danh sách quán công khai chỉ hiện quán đã duyệt (3 quán: Ba Tâm, Mỹ Tiên, Hương Đồng Quê; Quán Chay Tịnh Tâm PendingApproval bị ẩn).",
+          items: [
+            { num: 8, group: "pub", method: "GET", path: "/api/restaurants?openOnly=true&sortBy=rating&page=1&pageSize=10", role: "Công khai", cls: "r-pub", desc: "Tìm kiếm, lọc và phân trang danh sách quán. Xem header X-Total-Count trong kết quả trả về.", meta: "Copy id của Cơm Tấm Ba Tâm (restTamId) và Bún Cá Mỹ Tiên (restTienId).", body: null },
+            { num: 9, group: "pub", method: "GET", path: "/api/restaurants/{idOrSlug}/menu", role: "Công khai", cls: "r-pub", desc: "Thay {idOrSlug} bằng slug (vd: com-tam-ba-tam) hoặc id của quán để lấy danh sách món.", meta: "Hỗ trợ cả Guid lẫn slug (4 quán seed: com-tam-ba-tam, bun-ca-my-tien, huong-dong-que, quan-chay-tinh-tam). Copy id món \"Cơm tấm sườn bì chả\" (45.000đ) và \"Trà đá\" (5.000đ).", body: null },
+            { num: 10, group: "pub", method: "GET", path: "/api/restaurants/{idOrSlug}/reviews", role: "Công khai", cls: "r-pub", desc: "Xem đánh giá công khai của quán theo id hoặc slug (tự động loại đánh giá đã bị Admin ẩn).", meta: "Gọi lại sau bước #22 và #61 để kiểm chứng số sao trung bình thay đổi.", body: null },
+            { num: 11, group: "pub", method: "GET", path: "/api/vouchers?restaurantId={restaurantId}", role: "Công khai", cls: "r-pub", desc: "Xem voucher còn hiệu lực của sàn + riêng Cơm Tấm Ba Tâm.", meta: "Kỳ vọng: thấy FOODHUB10 và COMTAM15K.", body: null }
+          ]
+        },
+        {
+          id: "flow-3",
+          title: "Flow 3. Khách Hàng (Token Khách An 0911000001): Giỏ R1, Đặt Đơn, Mã R3, Review & Khiếu Nại (#12 - #26)",
+          desc: "Thực hiện đầy đủ giỏ hàng (kiểm chứng R1), đặt đơn áp voucher COMTAM15K, giữ đơn #1 cho Chủ quán & Shipper xử lý ở Flow 4-5, sau đó quay lại test đánh giá (#22) và khiếu nại (#24-#26).",
+          items: [
+            { num: 12, group: "cust", method: "GET", path: "/api/cart", role: "Customer", cls: "r-cust", desc: "Xem giỏ hàng hiện tại của khách.", meta: "Chưa có món thì items = [].", body: null },
+            { num: 13, group: "cust", method: "POST", path: "/api/cart/items", role: "Customer", cls: "r-cust", desc: "Thêm 2 phần Cơm tấm sườn bì chả vào giỏ. Thử thêm tiếp 1 món của Bún Cá Mỹ Tiên với replaceCart: false -> 400 CART_DIFFERENT_RESTAURANT (R1).", meta: "Nếu đổi replaceCart: true -> tự xoá giỏ cũ thêm món quán mới.", body: { menuItemId: "<ID_SUON_BI_CHA>", quantity: 2, replaceCart: false } },
+            { num: 14, group: "cust", method: "PUT", path: "/api/cart/items/{menuItemId}", role: "Customer", cls: "r-cust", desc: "Đổi số lượng món trong giỏ lên 3 (hoặc nhập 0 để xoá món).", meta: "Thay {menuItemId} bằng id món vừa thêm.", body: { quantity: 3 } },
+            { num: 15, group: "cust", method: "DELETE", path: "/api/cart/items/{menuItemId}", role: "Customer", cls: "r-cust", desc: "Xoá món khỏi giỏ hàng.", meta: "Nếu giỏ trống thì restaurantId về null.", body: null },
+            { num: 16, group: "cust", method: "DELETE", path: "/api/cart", role: "Customer", cls: "r-cust", desc: "Xoá sạch giỏ hàng. Xong bước này nhớ gọi lại bước #13 thêm 2 phần Sườn bì chả (90.000đ) để đặt đơn #1 ở bước #17.", meta: "Kỳ vọng: items = [].", body: null },
+            { num: 17, group: "cust", method: "POST", path: "/api/orders", role: "Customer", cls: "r-cust", desc: "Đặt đơn #1 từ giỏ hàng, áp mã COMTAM15K: 90.000 - 15.000 giảm + 15.000 ship = 90.000đ.", meta: "Lưu lại order1Id. Kiểm tra JSON trả về KHÔNG chứa deliveryCode (R3).", body: { deliveryAddress: "783 Phạm Hữu Lầu, P.6, TP. Cao Lãnh", phone: "0911000001", voucherCode: "COMTAM15K" } },
+            { num: 18, group: "cust", method: "GET", path: "/api/orders", role: "Customer", cls: "r-cust", desc: "Xem danh sách đơn của tôi (mới nhất đứng đầu).", meta: "Dùng token của Trần Gia Bình (0911000002) thử xem đơn của An -> 404.", body: null },
+            { num: 19, group: "cust", method: "GET", path: "/api/orders/{orderId}", role: "Customer", cls: "r-cust", desc: "Xem chi tiết đơn #1 (món đóng băng giá, giảm giá, trạng thái).", meta: "Không bao giờ chứa mã 6 số.", body: null },
+            { num: 20, group: "cust", method: "GET", path: "/api/orders/{orderId}/delivery-code", role: "Customer", cls: "r-cust", desc: "Lấy mã xác nhận 6 số bí mật (R3) của đơn #1 để đưa Shipper nhập ở bước #50.", meta: "Ghi nhớ mã 6 số này (vd: 482915). Chỉ chủ đơn mới gọi được.", body: null },
+            { num: 21, group: "cust", method: "POST", path: "/api/orders/{orderId}/cancel", role: "Customer", cls: "r-cust", desc: "Đặt thêm 1 đơn nháp khác (ví dụ 1 Trà đá) rồi huỷ khi đang Pending -> Cancelled. (ĐỪNG huỷ đơn #1).", meta: "Thử huỷ sau khi quán đã accept (Preparing) -> 400 INVALID_ORDER_STATUS.", body: null },
+            { num: 22, group: "cust", method: "POST", path: "/api/orders/{orderId}/review", role: "Customer", cls: "r-cust", desc: "[Chạy sau khi Shipper giao xong đơn #1 ở bước #50] Đánh giá 2 chiều quán và shipper.", meta: "Lưu lại reviewId để test quán phản hồi (#42) và Admin ẩn (#61). Đánh giá lần 2 -> 409 ORDER_ALREADY_REVIEWED.", body: { restaurantRating: 5, shipperRating: 5, comment: "Cơm ngon, giao nhanh!" } },
+            { num: 23, group: "cust", method: "GET", path: "/api/orders/{orderId}/timeline", role: "4 vai trò liên quan", cls: "r-cust", desc: "[Chạy sau bước #50] Xem nhật ký chuyển trạng thái đơn hàng từ Pending -> Delivered (6 mốc).", meta: "Khách lạ gọi -> 404 NOT_FOUND.", body: null },
+            { num: 24, group: "cust", method: "POST", path: "/api/orders/{orderId}/dispute", role: "Customer", cls: "r-cust", desc: "[Chạy sau bước #50] Mở khiếu nại đơn #1 đã giao trong vòng 24 giờ.", meta: "Lưu lại disputeId để Admin xử lý ở bước #63-#65. Gửi lần 2 -> 409 ORDER_ALREADY_DISPUTED.", body: { reason: "MissingItems", description: "Thiếu 1 phần canh rong biển" } },
+            { num: 25, group: "cust", method: "GET", path: "/api/disputes", role: "Customer", cls: "r-cust", desc: "Xem danh sách khiếu nại của khách hiện tại.", meta: "Kỳ vọng: thấy disputeId vừa tạo ở trạng thái Open.", body: null },
+            { num: 26, group: "cust", method: "POST", path: "/api/disputes/{disputeId}/withdraw", role: "Customer", cls: "r-cust", desc: "Khách rút khiếu nại khi Admin chưa tiếp nhận (Open -> Withdrawn). Hãy test trên 1 đơn Delivered khác để giữ lại dispute #24 cho Admin xử lý.", meta: "Nếu Admin đã start-review (UnderReview) -> 400 INVALID_ORDER_STATUS / INVALID_DISPUTE_STATUS.", body: null }
+          ]
+        },
+        {
+          id: "flow-4",
+          title: "Flow 4. Chủ Quán (Token Chủ Quán Cơm Tấm Ba Tâm 0901000001): Menu, Nhận/Nấu Đơn, Voucher & Review (#27 - #44)",
+          desc: "Đăng nhập lại bằng 0901000001 và dán Bearer Token mới vào Scalar. Xử lý đơn #1 từ Pending -> Preparing -> ReadyForPickup.",
+          items: [
+            { num: 27, group: "owner", method: "GET", path: "/api/my-restaurant", role: "Owner", cls: "r-owner", desc: "Xem thông tin quán của tôi, trạng thái ApprovalStatus và toàn bộ menu (kể cả món ẩn).", meta: "Kỳ vọng: Cơm Tấm Ba Tâm, Approved.", body: null },
+            { num: 28, group: "owner", method: "POST", path: "/api/my-restaurant/close", role: "Owner", cls: "r-owner", desc: "Đóng cửa quán tạm thời. (Nếu thử đặt hàng lúc này -> 400 RESTAURANT_CLOSED).", meta: "Nhớ bấm bước #29 mở lại ngay sau khi thử.", body: null },
+            { num: 29, group: "owner", method: "POST", path: "/api/my-restaurant/open", role: "Owner", cls: "r-owner", desc: "Mở cửa quán lại. Nếu dùng token quán chưa duyệt (0901000004) -> 400 RESTAURANT_NOT_APPROVED.", meta: "Kỳ vọng: isOpen = true.", body: null },
+            { num: 30, group: "owner", method: "POST", path: "/api/my-restaurant/menu", role: "Owner", cls: "r-owner", desc: "Thêm món mới vào thực đơn.", meta: "Lưu lại id món mới (newMenuItemId).", body: { name: "Cơm tấm đùi gà nướng", price: 50000 } },
+            { num: 31, group: "owner", method: "PUT", path: "/api/my-restaurant/menu/{menuItemId}", role: "Owner", cls: "r-owner", desc: "Sửa tên và giá món vừa tạo.", meta: "Kỳ vọng: 200 OK.", body: { name: "Cơm tấm đùi gà mật ong", price: 52000 } },
+            { num: 32, group: "owner", method: "POST", path: "/api/my-restaurant/menu/{menuItemId}/hide", role: "Owner", cls: "r-owner", desc: "Ẩn món (ngừng bán). Khách thêm món này -> 400 MENU_ITEM_UNAVAILABLE.", meta: "isAvailable = false.", body: null },
+            { num: 33, group: "owner", method: "POST", path: "/api/my-restaurant/menu/{menuItemId}/show", role: "Owner", cls: "r-owner", desc: "Hiện lại món để bán tiếp.", meta: "isAvailable = true.", body: null },
+            { num: 34, group: "owner", method: "GET", path: "/api/my-restaurant/orders?status=Pending", role: "Owner", cls: "r-owner", desc: "Xem danh sách đơn đang chờ quán tiếp nhận.", meta: "Thấy đơn #1 ở trạng thái Pending.", body: null },
+            { num: 35, group: "owner", method: "POST", path: "/api/my-restaurant/orders/{orderId}/accept", role: "Owner", cls: "r-owner", desc: "Nhận đơn #1: Pending -> Preparing.", meta: "Từ lúc này Shipper có thể nhìn thấy đơn để nhận giao.", body: null },
+            { num: 36, group: "owner", method: "POST", path: "/api/my-restaurant/orders/{orderId}/reject", role: "Owner", cls: "r-owner", desc: "Thử trên 1 đơn Pending khác của khách để từ chối đơn kèm lý do -> Cancelled.", meta: "Không cho bỏ trống lý do (400 VALIDATION_ERROR).", body: { reason: "Quán vừa hết nguyên liệu" } },
+            { num: 37, group: "owner", method: "POST", path: "/api/my-restaurant/orders/{orderId}/ready", role: "Owner", cls: "r-owner", desc: "Báo nấu xong đơn #1: Preparing -> ReadyForPickup.", meta: "Bây giờ Shipper có thể pickup đơn đi giao.", body: null },
+            { num: 38, group: "owner", method: "GET", path: "/api/my-restaurant/vouchers", role: "Owner", cls: "r-owner", desc: "Xem các voucher thuộc riêng quán Cơm Tấm Ba Tâm.", meta: "Thấy sẵn COMTAM15K.", body: null },
+            { num: 39, group: "owner", method: "POST", path: "/api/my-restaurant/vouchers", role: "Owner", cls: "r-owner", desc: "Tạo voucher giảm cố định riêng cho quán.", meta: "Lưu lại voucherId để tắt thử ở bước #40.", body: { code: "BATAM20K", discountType: "FixedAmount", discountValue: 20000, maxDiscountAmount: null, minOrderSubtotal: 60000, usageLimit: 50, startsAt: "2026-12-18T00:00:00Z", expiresAt: "2027-01-30T23:59:59Z" } },
+            { num: 40, group: "owner", method: "POST", path: "/api/my-restaurant/vouchers/{voucherId}/deactivate", role: "Owner", cls: "r-owner", desc: "Ngừng kích hoạt voucher BATAM20K vừa tạo.", meta: "isActive = false.", body: null },
+            { num: 41, group: "owner", method: "GET", path: "/api/my-restaurant/reviews", role: "Owner", cls: "r-owner", desc: "[Chạy sau bước #22] Xem toàn bộ đánh giá về quán.", meta: "Thấy reviewId của đơn #1.", body: null },
+            { num: 42, group: "owner", method: "POST", path: "/api/my-restaurant/reviews/{reviewId}/reply", role: "Owner", cls: "r-owner", desc: "[Chạy sau bước #22] Quán phản hồi đánh giá (tối đa 1 lần).", meta: "Gửi lần 2 -> 400 REVIEW_ALREADY_REPLIED.", body: { reply: "Cảm ơn bạn đã ủng hộ Cơm Tấm Ba Tâm!" } },
+            { num: 43, group: "owner", method: "GET", path: "/api/my-restaurant/disputes", role: "Owner", cls: "r-owner", desc: "[Chạy sau bước #24] Chủ quán xem khiếu nại khách gửi về quán mình.", meta: "Thấy khiếu nại đơn #1.", body: null },
+            { num: 44, group: "owner", method: "GET", path: "/api/my-restaurant/stats?from=2026-12-01T00:00:00Z&to=2027-01-01T00:00:00Z", role: "Owner", cls: "r-owner", desc: "[Chạy sau bước #50] Xem thống kê doanh thu, số đơn theo trạng thái và top món bán chạy.", meta: "Có thể bỏ trống from/to để xem tất cả thời gian.", body: null }
+          ]
+        },
+        {
+          id: "flow-5",
+          title: "Flow 5. Shipper (Token Shipper 0921000001): Nhận Đơn R2, Lấy Hàng & Giao Bằng Mã 6 Số R3 (#45 - #51)",
+          desc: "Đăng nhập bằng 0921000001 và dán Bearer Token vào Scalar. Nhận đơn #1, lấy hàng, nhập sai mã thử rồi nhập đúng mã 6 số ở bước #20.",
+          items: [
+            { num: 45, group: "ship", method: "GET", path: "/api/shipper/status", role: "Shipper", cls: "r-ship", desc: "Xem activeOrderCount (0/2), canAcceptOrder và điểm đánh giá trung bình.", meta: "Kỳ vọng: maxActiveOrders = 2.", body: null },
+            { num: 46, group: "ship", method: "GET", path: "/api/shipper/available-orders", role: "Shipper", cls: "r-ship", desc: "Xem danh sách đơn chưa có shipper (FIFO cũ nhất trước).", meta: "Thấy đơn #1 ở trạng thái ReadyForPickup (hoặc Preparing).", body: null },
+            { num: 47, group: "ship", method: "POST", path: "/api/shipper/orders/{orderId}/accept", role: "Shipper", cls: "r-ship", desc: "Nhận giao đơn #1 (R2: tối đa 2 đơn active).", meta: "Thử lấy token Shipper 2 (0921000002) bấm trùng đơn này -> 409 ORDER_ALREADY_TAKEN.", body: null },
+            { num: 48, group: "ship", method: "GET", path: "/api/shipper/orders?activeOnly=true", role: "Shipper", cls: "r-ship", desc: "Xem các đơn đang giữ của tôi (activeOnly=true).", meta: "Lúc này activeOrderCount = 1.", body: null },
+            { num: 49, group: "ship", method: "POST", path: "/api/shipper/orders/{orderId}/pickup", role: "Shipper", cls: "r-ship", desc: "Xác nhận đã lấy hàng từ quán: ReadyForPickup -> Delivering.", meta: "Nếu quán chưa bấm ready (vẫn Preparing) -> 400 INVALID_ORDER_STATUS.", body: null },
+            { num: 50, group: "ship", method: "POST", path: "/api/shipper/orders/{orderId}/confirm-delivery", role: "Shipper", cls: "r-ship", desc: "Thử nhập sai \"000000\" -> 200 OK báo còn 4 lần (sai 5 lần tự chuyển DeliveryFailed). Sau đó nhập đúng mã 6 số lấy ở bước #20 -> Delivered!", meta: "Sau khi xong bước này, quay lại test bước #22 (Review), #23 (Timeline), #24 (Dispute), #44 (Stats).", body: { code: "<MA_6_SO_TU_BUOC_20>" } },
+            { num: 51, group: "ship", method: "POST", path: "/api/shipper/orders/{orderId}/fail", role: "Shipper", cls: "r-ship", desc: "Thử trên 1 đơn Delivering khác để báo giao thất bại -> DeliveryFailed và trả suất cho shipper.", meta: "Không cho bỏ trống lý do.", body: { reason: "Gọi khách 3 lần không nghe máy" } }
+          ]
+        },
+        {
+          id: "flow-6",
+          title: "Flow 6. Quản Trị Viên (Token Admin 0909000001): Duyệt Quán, Khoá User, Voucher, Review, Khiếu Nại & Dashboard (#52 - #67)",
+          desc: "Đăng nhập Admin (0909000001) và dán Bearer Token vào Scalar. Kiểm tra trọn bộ 16 API quản trị.",
+          items: [
+            { num: 52, group: "adm", method: "GET", path: "/api/admin/restaurants?status=PendingApproval", role: "Admin", cls: "r-adm", desc: "Xem danh sách quán đang chờ duyệt.", meta: "Thấy Quán Chay Tịnh Tâm (0901000004) và Quán Trà Sữa Đồng Tháp (bước #3).", body: null },
+            { num: 53, group: "adm", method: "POST", path: "/api/admin/restaurants/{restaurantId}/approve", role: "Admin", cls: "r-adm", desc: "Duyệt Quán Chay Tịnh Tâm -> chuyển Approved và tự động mở cửa.", meta: "Gọi lại GET /api/restaurants sẽ thấy quán này xuất hiện công khai.", body: null },
+            { num: 54, group: "adm", method: "POST", path: "/api/admin/restaurants/{restaurantId}/reject", role: "Admin", cls: "r-adm", desc: "Từ chối Quán Trà Sữa Đồng Tháp (tạo ở bước #3) kèm lý do.", meta: "Bắt buộc có lý do; không thể reject quán đã Approved.", body: { reason: "Thiếu giấy chứng nhận ATTP" } },
+            { num: 55, group: "adm", method: "GET", path: "/api/admin/users?role=Customer&lockedOnly=false", role: "Admin", cls: "r-adm", desc: "Xem danh sách tài khoản theo vai trò và trạng thái khoá.", meta: "Copy id của khách Trần Gia Bình (0911000002).", body: null },
+            { num: 56, group: "adm", method: "POST", path: "/api/admin/users/{userId}/lock", role: "Admin", cls: "r-adm", desc: "Khoá tài khoản Trần Gia Bình: thu hồi hết Refresh Token và chặn ngay Access Token đang sống (401 khi gọi /auth/me).", meta: "Thử khoá chính Admin -> 400 CANNOT_LOCK_ADMIN. Đăng nhập lại lúc khoá -> 403 ACCOUNT_LOCKED.", body: { reason: "Boom hàng nhiều lần" } },
+            { num: 57, group: "adm", method: "POST", path: "/api/admin/users/{userId}/unlock", role: "Admin", cls: "r-adm", desc: "Mở khoá lại cho tài khoản Trần Gia Bình.", meta: "Kỳ vọng: isLocked = false.", body: null },
+            { num: 58, group: "adm", method: "GET", path: "/api/admin/vouchers", role: "Admin", cls: "r-adm", desc: "Xem toàn bộ voucher trên hệ thống (sàn + mọi quán).", meta: "Kỳ vọng: thấy FOODHUB10, COMTAM15K, BATAM20K.", body: null },
+            { num: 59, group: "adm", method: "POST", path: "/api/admin/vouchers", role: "Admin", cls: "r-adm", desc: "Tạo voucher toàn sàn (restaurantId = null) hoặc chỉ định cho 1 quán cụ thể.", meta: "Lưu lại voucherId vừa tạo.", body: { code: "CAOLANH15", discountType: "Percentage", discountValue: 15, maxDiscountAmount: 25000, minOrderSubtotal: 50000, usageLimit: 100, startsAt: "2026-12-18T00:00:00Z", expiresAt: "2027-01-30T23:59:59Z", restaurantId: null } },
+            { num: 60, group: "adm", method: "POST", path: "/api/admin/vouchers/{voucherId}/deactivate", role: "Admin", cls: "r-adm", desc: "Tắt voucher CAOLANH15 vừa tạo.", meta: "isActive = false.", body: null },
+            { num: 61, group: "adm", method: "POST", path: "/api/admin/reviews/{reviewId}/hide", role: "Admin", cls: "r-adm", desc: "Ẩn đánh giá vi phạm (reviewId từ bước #22) kèm lý do.", meta: "Gọi lại GET /api/restaurants/{idOrSlug}/reviews sẽ thấy review bị loại khỏi sao TB.", body: { reason: "Nội dung không phù hợp" } },
+            { num: 62, group: "adm", method: "POST", path: "/api/admin/reviews/{reviewId}/unhide", role: "Admin", cls: "r-adm", desc: "Hiện lại đánh giá vừa ẩn.", meta: "isHidden = false.", body: null },
+            { num: 63, group: "adm", method: "GET", path: "/api/admin/disputes?status=Open", role: "Admin", cls: "r-adm", desc: "Xem danh sách khiếu nại chờ tiếp nhận (cũ nhất trước).", meta: "Thấy disputeId của đơn #1 (bước #24).", body: null },
+            { num: 64, group: "adm", method: "POST", path: "/api/admin/disputes/{disputeId}/start-review", role: "Admin", cls: "r-adm", desc: "Tiếp nhận khiếu nại: Open -> UnderReview (chỉ 1 Admin giữ; nếu Admin khác tiếp nhận trùng -> 409 CONCURRENT_UPDATE).", meta: "Phải start-review trước rồi mới được resolve hoặc reject.", body: null },
+            { num: 65, group: "adm", method: "POST", path: "/api/admin/disputes/{disputeId}/resolve", role: "Admin", cls: "r-adm", desc: "Chấp nhận khiếu nại và hoàn tiền (<= tổng tiền đơn #1). Thử refundAmount: 999999 -> 400 REFUND_EXCEEDS_ORDER_TOTAL.", meta: "Kỳ vọng: status = Resolved, refundAmount = 10000.", body: { refundAmount: 10000, resolution: "Xác nhận thiếu món, hoàn 10.000đ" } },
+            { num: 66, group: "adm", method: "POST", path: "/api/admin/disputes/{disputeId}/reject", role: "Admin", cls: "r-adm", desc: "Thử trên 1 khiếu nại UnderReview khác để bác khiếu nại kèm lý do -> Rejected.", meta: "Kỳ vọng: refundAmount = 0.", body: { reason: "Đã đối chiếu hoá đơn giao đủ món" } },
+            { num: 67, group: "adm", method: "GET", path: "/api/admin/dashboard", role: "Admin", cls: "r-adm", desc: "Xem bảng tổng hợp vận hành toàn hệ thống.", meta: "Kiểm tra: totalUsers, lockedUsers, approvedRestaurants, deliverySuccessRate, totalDeliveredGmv, totalRefunded.", body: null }
+          ]
+        }
+      ];
+
+      function loadState() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+        catch { return {}; }
+      }
+      function saveState(st) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); } catch {}
+      }
+
+      function toast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.style.display = "block";
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => { el.style.display = "none"; }, 1800);
+      }
+
+      function copyText(txt, label) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(() => toast("Đã copy " + label));
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = txt; document.body.appendChild(ta); ta.select();
+          document.execCommand("copy"); ta.remove();
+          toast("Đã copy " + label);
+        }
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      // Render accounts
+      const accBody = document.getElementById("accounts-body");
+      ACCOUNTS.forEach((a, idx) => {
+        const loginJson = JSON.stringify({ phone: a.phone, password: "123456" }, null, 2);
+        const tr = document.createElement("tr");
+        tr.innerHTML =
+          '<td><span class="role-tag ' + a.cls + '">' + escapeHtml(a.role) + '</span></td>' +
+          '<td><code>' + a.phone + '</code></td>' +
+          '<td><strong>' + escapeHtml(a.name) + '</strong></td>' +
+          '<td>' + escapeHtml(a.note) + '</td>' +
+          '<td><div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-sm" data-copy-raw="' + a.phone + '" data-label="SĐT ' + a.phone + '">Copy SĐT</button>' +
+            '<button type="button" class="btn btn-sm btn-primary" data-copy-acc="' + idx + '">Copy JSON Login</button>' +
+          '</div></td>';
+        tr.dataset.loginJson = loginJson;
+        accBody.appendChild(tr);
+      });
+
+      accBody.addEventListener("click", (e) => {
+        const rawBtn = e.target.closest("[data-copy-raw]");
+        if (rawBtn) return copyText(rawBtn.dataset.copyRaw, rawBtn.dataset.label);
+        const accBtn = e.target.closest("[data-copy-acc]");
+        if (accBtn) {
+          const idx = Number(accBtn.dataset.copyAcc);
+          const json = accBody.children[idx].dataset.loginJson;
+          return copyText(json, "JSON Login " + ACCOUNTS[idx].phone);
+        }
+      });
+
+      // Render flows
+      const state = loadState();
+      const flowsEl = document.getElementById("flows-container");
+      const payloads = {};
+
+      FLOWS.forEach(flow => {
+        const sec = document.createElement("div");
+        sec.className = "flow-section";
+        sec.dataset.flowId = flow.id;
+
+        const head = document.createElement("div");
+        head.className = "flow-head";
+        head.innerHTML = '<h3>' + escapeHtml(flow.title) + '</h3><p>' + escapeHtml(flow.desc) + '</p>';
+        sec.appendChild(head);
+
+        flow.items.forEach(it => {
+          const done = !!state[String(it.num)];
+          const card = document.createElement("article");
+          card.className = "api-item" + (done ? " done" : "");
+          card.dataset.group = it.group;
+          card.dataset.num = String(it.num);
+          card.dataset.search = (it.num + " " + it.method + " " + it.path + " " + it.role + " " + it.desc + " " + it.meta).toLowerCase();
+
+          let payloadHtml = "";
+          if (it.body) {
+            const jsonStr = JSON.stringify(it.body, null, 2);
+            payloads[it.num] = jsonStr;
+            card.dataset.search += " " + jsonStr.toLowerCase();
+            payloadHtml =
+              '<div class="payload-wrap">' +
+                '<div class="payload-head"><span>JSON Body mẫu</span>' +
+                '<button type="button" class="btn btn-sm" data-copy-payload="' + it.num + '">Copy JSON</button></div>' +
+                '<pre>' + escapeHtml(jsonStr) + '</pre>' +
+              '</div>';
+          }
+
+          card.innerHTML =
+            '<div class="api-top">' +
+              '<div class="api-left">' +
+                '<label class="step-check"><input type="checkbox" ' + (done ? 'checked ' : '') + 'data-step="' + it.num + '"/> #' + it.num + '</label>' +
+                '<span class="method m-' + it.method + '">' + it.method + '</span>' +
+                '<span class="endpoint">' + escapeHtml(it.path) + '</span>' +
+              '</div>' +
+              '<div style="display:flex;gap:6px;align-items:center;">' +
+                '<span class="role-tag ' + it.cls + '">' + escapeHtml(it.role) + '</span>' +
+                '<button type="button" class="btn btn-sm" data-copy-raw="' + escapeHtml(it.path) + '" data-label="endpoint">Copy URL</button>' +
+              '</div>' +
+            '</div>' +
+            '<p class="api-desc">' + escapeHtml(it.desc) + '</p>' +
+            '<p class="api-meta"><strong>Kết quả / Lưu ý:</strong> ' + escapeHtml(it.meta) + '</p>' +
+            payloadHtml;
+
+          sec.appendChild(card);
+        });
+
+        flowsEl.appendChild(sec);
+      });
+
+      function updateProgress() {
+        const total = 68;
+        const doneCount = Object.values(state).filter(Boolean).length;
+        document.getElementById("progress-text").textContent = "Đã test: " + doneCount + " / " + total;
+        document.getElementById("progress-bar").style.width = Math.round((doneCount / total) * 100) + "%";
+      }
+
+      let activeFilter = "all";
+      const searchInput = document.getElementById("search-input");
+
+      function applyFilters() {
+        const q = searchInput.value.trim().toLowerCase();
+        document.querySelectorAll(".flow-section").forEach(sec => {
+          let visibleCount = 0;
+          sec.querySelectorAll(".api-item").forEach(item => {
+            const isDone = item.classList.contains("done");
+            const groupMatch = activeFilter === "all" || (activeFilter === "todo" ? !isDone : item.dataset.group === activeFilter);
+            const qMatch = !q || item.dataset.search.includes(q);
+            const show = groupMatch && qMatch;
+            item.style.display = show ? "" : "none";
+            if (show) visibleCount++;
+          });
+          sec.style.display = visibleCount > 0 ? "" : "none";
+        });
+      }
+
+      flowsEl.addEventListener("change", (e) => {
+        const cb = e.target.closest("[data-step]");
+        if (!cb) return;
+        const num = cb.dataset.step;
+        state[num] = cb.checked;
+        saveState(state);
+        cb.closest(".api-item").classList.toggle("done", cb.checked);
+        updateProgress();
+        if (activeFilter === "todo") applyFilters();
+      });
+
+      flowsEl.addEventListener("click", (e) => {
+        const pBtn = e.target.closest("[data-copy-payload]");
+        if (pBtn) return copyText(payloads[pBtn.dataset.copyPayload], "JSON bước #" + pBtn.dataset.copyPayload);
+        const rBtn = e.target.closest("[data-copy-raw]");
+        if (rBtn) return copyText(rBtn.dataset.copyRaw, rBtn.dataset.label);
+      });
+
+      document.querySelectorAll("[data-copy-target]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const el = document.getElementById(btn.dataset.copyTarget);
+          copyText(el ? el.textContent : "", "lệnh");
+        });
+      });
+
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeFilter = btn.dataset.filter;
+          document.querySelectorAll(".filter-btn").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+          applyFilters();
+        });
+      });
+
+      searchInput.addEventListener("input", applyFilters);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "/" && document.activeElement !== searchInput && !["INPUT","TEXTAREA"].includes(document.activeElement.tagName)) {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+
+      document.getElementById("reset-progress").addEventListener("click", () => {
+        Object.keys(state).forEach(k => delete state[k]);
+        saveState(state);
+        document.querySelectorAll("[data-step]").forEach(cb => {
+          cb.checked = false;
+          cb.closest(".api-item").classList.remove("done");
+        });
+        updateProgress();
+        applyFilters();
+        toast("Đã xoá toàn bộ dấu tick");
+      });
+
+      updateProgress();
+
+      const scrollBar = document.createElement("div");
+      scrollBar.className = "scroll-progress";
+      scrollBar.setAttribute("aria-hidden", "true");
+      document.body.appendChild(scrollBar);
+      function syncScrollBar() {
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        scrollBar.style.transform = `scaleX(${max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4) : 0})`;
+      }
+      window.addEventListener("scroll", () => window.requestAnimationFrame(syncScrollBar), { passive: true });
+      syncScrollBar();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>03. Quy Tắc Nhóm, Ma Trận File &amp; 108 Atomic Commits - FoodHub OOSD</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/docs.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Chuyển đến nội dung chính</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">FH</span>
+        <span>FoodHub</span>
+        <span class="brand-sub">03 · Team &amp; Git</span>
+      </a>
+      <nav class="top-nav" aria-label="Điều hướng tài liệu chính">
+        <a href="index.html">Tổng quan</a>
+        <a href="bao-cao-foodhub.html">Báo cáo IN4211</a>
+        <a href="03-team-rules-commits.html" aria-current="page">Quy tắc &amp; 108 Commits</a>
+        <a href="04-checklist.html">Checklist 62 việc</a>
+        <a href="05-huong-dan-test-api.html">Test 67 API</a>
+      </nav>
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-sm mobile-toc-btn" data-toc-toggle aria-expanded="false">Mục lục</button>
+        <button type="button" class="btn btn-sm" onclick="window.print()">In / Xuất PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="Mục lục quy tắc nhóm">
+      <p class="sidebar-title">Mục lục Quy tắc &amp; Git</p>
+      <ul class="toc-list">
+        <li><a href="#t1">1. 10 Quy tắc vàng nhóm</a></li>
+        <li><a href="#t2">2. 5 Cơ chế 0% Conflict</a></li>
+        <li><a href="#t3">3. Ma trận quyền sửa file</a></li>
+        <li><a href="#t4">4. Bảng ánh xạ 30 UC -&gt; Code</a></li>
+        <li><a href="#t5">5. Danh mục 227 Tests</a></li>
+        <li><a href="#t6">6. Lộ trình 18 Pull Requests</a></li>
+        <li><a href="#t7">7. Kịch bản 108 Atomic Commits</a></li>
+      </ul>
+    </aside>
+
+    <main id="main-content" class="content">
+      <header class="doc-header">
+        <div class="doc-eyebrow">Tài liệu 03 · 18 Pull Requests (6-6-6) - 0% Conflict · 227/227 Tests PASS · 151/151 E2E</div>
+        <h1>Quy Tắc Chống Conflict, Ma Trận File &amp; 108 Atomic Commits</h1>
+        <p class="doc-lead">
+          Bộ luật phối hợp cho 3 thành viên <strong>A (Trần Thái Kiệt)</strong>, <strong>B (Hồ Trí Dũng)</strong>,
+          <strong>C (Lê Thị Kim Xoàn)</strong> với phân bổ cân đều <strong>6 PR / người (18 PRs qua 6 mốc)</strong> và kịch bản tách
+          <strong>108 Atomic Commits (~126 tổng commits gồm merge)</strong> cho đầy đủ cả 2 giai đoạn (4 vai trò · 30 UC · 67 API).
+        </p>
+      </header>
+
+      <!-- 1. 10 RULES -->
+      <section id="t1" class="section-card">
+        <h2>1. Bộ 10 Quy Tắc Vàng Bắt Buộc Của Nhóm (Team Charter)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Mã</th><th>Quy tắc bắt buộc</th><th>Hậu quả nếu vi phạm / Cách xử lý chuẩn</th></tr></thead>
+            <tbody>
+              <tr><td><code>QT-01</code></td><td><strong>Cấm push trực tiếp lên <code>main</code> sau commit Init</strong></td><td>Bật Branch Protection. Mọi PR từ #1-#18 phải có <strong>1 Approve + CI xanh 100%</strong>.</td></tr>
+              <tr><td><code>QT-02</code></td><td><strong>Tuyệt đối không sửa chéo file ngoài vùng sở hữu</strong></td><td>Áp dụng cho cả code lẫn file test. Thấy lỗi ở file người khác -&gt; nhắn nhóm / comment PR.</td></tr>
+              <tr><td><code>QT-03</code></td><td><strong>Đóng băng toàn bộ file khung sau PR #1 và PR #10</strong></td><td><code>Order.cs</code>, <code>Program.cs</code>, <code>MenuItemDto.cs</code>, <code>OrderDtos.cs</code>, <code>DbContext</code>, <code>TestData.cs</code> chỉ A cập nhật ở mốc nền tảng.</td></tr>
+              <tr><td><code>QT-04</code></td><td><strong>Kéo <code>origin/main</code> &amp; chạy <code>dotnet test</code> trước khi mở PR</strong></td><td>Chạy <code>git fetch origin; git merge origin/main</code> để phát hiện lệch sớm ngay trên máy mình.</td></tr>
+              <tr><td><code>QT-05</code></td><td><strong>Mỗi nhánh đúng 1 PR và xoá ngay sau khi merge</strong></td><td>Không giữ nhánh kéo dài nhiều tuần làm code trôi xa <code>main</code>.</td></tr>
+              <tr><td><code>QT-06</code></td><td><strong>Không sửa code để "ép" test xanh, không xoá test để né lỗi</strong></td><td>Bắt buộc TDD khi sửa bug: viết test tái hiện FAIL -&gt; sửa nguyên nhân gốc -&gt; PASS (như các hồi quy <code>User.Lock</code>, <code>Restaurant.Reject</code>).</td></tr>
+              <tr><td><code>QT-07</code></td><td><strong>Tuyệt đối giữ nguyên QT01-QT12 &amp; tính đóng gói OOP</strong></td><td>Cấm mở <code>public set</code> cho Entity; cấm đưa <code>DeliveryCode</code> vào <code>OrderDto</code>; cấm bỏ <code>Version</code> trên <code>Order/Shipper/Voucher/OrderDispute</code>.</td></tr>
+              <tr><td><code>QT-08</code></td><td><strong>Không bao giờ commit <code>.env</code>, mật khẩu DB hay JWT key thật</strong></td><td>Mỗi máy giữ <code>.env</code> cục bộ (bị <code>.gitignore</code> chặn) và <code>dotnet user-secrets</code>.</td></tr>
+              <tr><td><code>QT-09</code></td><td><strong>Chia nhỏ commit theo Atomic Commit (Conventional Commits)</strong></td><td>Mỗi commit chạm 1-4 file, biên dịch xanh; cấm dồn 1 commit khổng lồ vào phút chót.</td></tr>
+              <tr><td><code>QT-10</code></td><td><strong>Review PR tối đa 24h &amp; lấy SRS làm chân lý duy nhất</strong></td><td>Tranh luận về mã lỗi hay trạng thái đối chiếu trực tiếp <a href="bao-cao-foodhub.html#pl-a">Danh mục 45 mã lỗi (Phụ lục A)</a>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 2. 5 PILLARS -->
+      <section id="t2" class="section-card">
+        <h2>2. Năm Cơ Chế Kỹ Thuật Triệt Tiêu 100% Git Conflict</h2>
+        <div class="card-grid-2">
+          <div class="inv-card">
+            <span class="badge badge-r">Cơ chế 1 · Domain</span>
+            <h3>Tách <code>partial class Order</code> thành 4 tệp</h3>
+            <p><code>Order.cs</code> (Khung, gồm <code>IsActive</code>, <code>RecordHistory</code> &amp; <code>Ensure*</code>), <code>Order.Customer.cs</code> (A), <code>Order.Restaurant.cs</code> (B), <code>Order.Shipper.cs</code> (C). Roslyn gộp thành 1 lớp; Git đạt 0% conflict.</p>
+          </div>
+          <div class="inv-card">
+            <span class="badge badge-r">Cơ chế 2 · API (Mốc 4)</span>
+            <h3>Tách <code>partial class AdminController</code> thành 3 tệp</h3>
+            <p><code>AdminController.cs</code> (A: duyệt quán, khoá tài khoản), <code>AdminController.Moderation.cs</code> (B: voucher toàn sàn, ẩn/hiện đánh giá), <code>AdminController.Operations.cs</code> (C: phân xử khiếu nại, dashboard).</p>
+          </div>
+          <div class="inv-card">
+            <span class="badge badge-r">Cơ chế 3 · Tests</span>
+            <h3>Tách <code>partial static class TestData</code> &amp; Tệp Test riêng</h3>
+            <p><code>TestData.cs</code> + <code>TestData.Customer/Restaurant/Shipper.cs</code> và 27 lớp kiểm thử độc lập theo thành viên -&gt; 0% conflict cả ở thư mục <code>tests/</code>.</p>
+          </div>
+          <div class="inv-card">
+            <span class="badge badge-r">Cơ chế 4 &amp; 5 · DI &amp; Format</span>
+            <h3><code>Common/MenuItemDto.cs</code> + Auto-DI <code>*Handler</code> + <code>.editorconfig</code></h3>
+            <p>DTO dùng chung đặt tại <code>Common/</code>, tự quét mọi <code>*Handler</code> tại <code>Program.cs</code> và ép chuẩn <code>UTF-8 / LF / 4 spaces</code> bằng <code>.editorconfig</code> -&gt; merge song song bất kể thứ tự vẫn 0% conflict.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. FILE OWNERSHIP MATRIX -->
+      <section id="t3" class="section-card" data-filter-root="files">
+        <h2>3. Ma Trận Quyền Sở Hữu File Tuyệt Đối (Khớp 1-1 Excel Sheet 7)</h2>
+        <div class="toolbar">
+          <div class="filter-group" role="group" aria-label="Lọc quyền sở hữu theo thành viên">
+            <button type="button" class="filter-pill" data-filter-group="files" data-filter-value="all" aria-pressed="true">Tất cả</button>
+            <button type="button" class="filter-pill" data-filter-group="files" data-filter-value="a">A - Kiệt</button>
+            <button type="button" class="filter-pill" data-filter-group="files" data-filter-value="b">B - Dũng</button>
+            <button type="button" class="filter-pill" data-filter-group="files" data-filter-value="c">C - Xoàn</button>
+          </div>
+          <input type="search" class="search-input" data-filter-search="files" placeholder="Tìm đường dẫn file..." aria-label="Tìm đường dẫn file">
+        </div>
+        <p class="result-count" data-filter-count="files" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Thư mục / File mã nguồn</th><th>Chủ sở hữu</th><th>PR áp dụng</th><th>Ghi chú chống conflict</th></tr></thead>
+            <tbody>
+              <tr data-filter-item="files" data-tags="a"><td><code>FoodHub.slnx</code>, <code>.editorconfig</code>, <code>ci.yml</code>, <code>Dockerfile</code>, <code>docker-compose.yml</code></td><td><span class="badge badge-a">A - Khung</span></td><td>Init</td><td>Đóng băng sau Init (+Coverage Artifact)</td></tr>
+              <tr data-filter-item="files" data-tags="a"><td><code>src/FoodHub.Domain/Entities/Order.cs</code>, <code>User.cs</code>, <code>Admin.cs</code>, <code>RefreshToken.cs</code>, <code>Restaurant.cs</code> (duyệt quán)</td><td><span class="badge badge-a">A - Khung</span></td><td>PR #1, #10</td><td>Khung partial Order; Lock/Unlock &amp; Approve/Reject mở rộng ở Mốc 4</td></tr>
+              <tr data-filter-item="files" data-tags="a"><td><code>src/FoodHub.Domain/Entities/Cart.cs</code>, <code>Order.Customer.cs</code></td><td><span class="badge badge-a">A - Kiệt</span></td><td>PR #2, #10</td><td>R1 + sinh/xem mã R3 + huỷ đơn + áp voucher khi đặt</td></tr>
+              <tr data-filter-item="files" data-tags="b"><td><code>src/FoodHub.Domain/Entities/MenuItem.cs</code>, <code>Order.Restaurant.cs</code>, <code>DiscountPolicy.cs</code>, <code>Voucher.cs</code>, <code>Review.cs</code></td><td><span class="badge badge-b">B - Dũng</span></td><td>PR #3, #12</td><td>Thực đơn + Accept/Reject/MarkReady + Strategy giảm giá + đánh giá</td></tr>
+              <tr data-filter-item="files" data-tags="c"><td><code>src/FoodHub.Domain/Entities/Shipper.cs</code>, <code>Order.Shipper.cs</code>, <code>OrderStatusHistory.cs</code>, <code>OrderDispute.cs</code></td><td><span class="badge badge-c">C - Xoàn</span></td><td>PR #4, #14</td><td>R2 + R3 + nhật ký trạng thái + máy trạng thái khiếu nại</td></tr>
+              <tr data-filter-item="files" data-tags="a"><td><code>src/FoodHub.Application/Common/*</code>, <code>Auth/*</code>, <code>Orders/OrderDtos.cs</code></td><td><span class="badge badge-a">A - Khung</span></td><td>PR #1</td><td>Đóng băng sau PR #1; <code>MenuItemDto</code> ở Common/ giúp A và B không lệ thuộc nhau</td></tr>
+              <tr data-filter-item="files" data-tags="a"><td><code>src/FoodHub.Application/Customers/*</code>, <code>Admin/*</code></td><td><span class="badge badge-a">A - Kiệt</span></td><td>PR #5, #11</td><td>Handlers Khách hàng + duyệt quán, khoá/mở tài khoản</td></tr>
+              <tr data-filter-item="files" data-tags="b"><td><code>src/FoodHub.Application/Restaurants/*</code>, <code>Vouchers/*</code>, <code>Reviews/*</code></td><td><span class="badge badge-b">B - Dũng</span></td><td>PR #6, #13</td><td>Handlers Quán + voucher + đánh giá + thống kê quán</td></tr>
+              <tr data-filter-item="files" data-tags="c"><td><code>src/FoodHub.Application/Shippers/*</code>, <code>Disputes/*</code>, <code>Statistics/*</code>, <code>Orders/GetOrderTimelineQuery.cs</code></td><td><span class="badge badge-c">C - Xoàn</span></td><td>PR #7, #15</td><td>Handlers Shipper + khiếu nại + dashboard + timeline</td></tr>
+              <tr data-filter-item="files" data-tags="a"><td><code>src/FoodHub.Infrastructure/*</code> (Persistence 13 bảng + Security)</td><td><span class="badge badge-a">A - Khung</span></td><td>PR #1, #10</td><td>B/C gửi yêu cầu cấu hình bảng mới qua A; <code>Version</code> cho Order, Shipper, Voucher, OrderDispute</td></tr>
+              <tr data-filter-item="files" data-tags="a"><td><code>src/FoodHub.API/Program.cs</code>, <code>Common/*</code>, <code>ApiControllerBase.cs</code>, <code>AuthController.cs</code></td><td><span class="badge badge-a">A - Khung</span></td><td>PR #1, #11</td><td>Auto-DI <code>*Handler</code> + RateLimiter 429 + <code>OnTokenValidated</code> chặn tài khoản khoá</td></tr>
+              <tr data-filter-item="files" data-tags="a"><td><code>Controllers/Restaurants|Cart|OrdersController.cs</code>, <code>AdminController.cs</code></td><td><span class="badge badge-a">A - Kiệt</span></td><td>PR #5, #11</td><td>API Khách hàng + Admin tài khoản/duyệt quán (partial 1/3)</td></tr>
+              <tr data-filter-item="files" data-tags="b"><td><code>Controllers/MyRestaurantController.cs</code>, <code>VouchersController.cs</code>, <code>AdminController.Moderation.cs</code></td><td><span class="badge badge-b">B - Dũng</span></td><td>PR #6, #13</td><td>API Quán + voucher + kiểm duyệt (partial 2/3)</td></tr>
+              <tr data-filter-item="files" data-tags="c"><td><code>Controllers/ShipperController.cs</code>, <code>DisputesController.cs</code>, <code>AdminController.Operations.cs</code></td><td><span class="badge badge-c">C - Xoàn</span></td><td>PR #7, #15</td><td>API Shipper + khiếu nại + dashboard (partial 3/3)</td></tr>
+              <tr data-filter-item="files" data-tags="b"><td><code>scripts/demo-flow.ps1</code> + <code>src/FoodHub.API/FoodHub.API.http</code></td><td><span class="badge badge-b">B - Dũng</span></td><td>PR #8, #13</td><td>151 bước kiểm chứng E2E + file REST Client</td></tr>
+              <tr data-filter-item="files" data-tags="a"><td><code>tests</code>: <code>TestData.cs</code> + <code>Foundation/Guard/RefreshToken/Auth/Jwt/OrderDtoSecurity</code> + <code>CatalogHandlers</code> + <code>R1_*</code> + <code>Cart/PlaceOrder</code> + <code>Admin*</code></td><td><span class="badge badge-a">A - Kiệt</span></td><td>PR #1, #2, #5, #10, #11</td><td><strong>93 Unit tests</strong> của A - KHÔNG đụng file của B/C</td></tr>
+              <tr data-filter-item="files" data-tags="b"><td><code>tests</code>: <code>TestData.Restaurant.cs</code> + <code>RestaurantDomain</code> + <code>AcceptOrder</code> + <code>VoucherTests</code> + <code>ReviewAndStats</code></td><td><span class="badge badge-b">B - Dũng</span></td><td>PR #3, #6, #12, #13</td><td><strong>48 Unit tests</strong> của B - KHÔNG đụng file của A/C</td></tr>
+              <tr data-filter-item="files" data-tags="c"><td><code>tests</code>: <code>TestData.Shipper.cs</code> + <code>R2/R3/ShipperOrderState</code> + <code>Shipper*</code> + <code>OrderTimeline</code> + <code>OrderDispute*</code> + <code>Integration/*</code></td><td><span class="badge badge-c">C - Xoàn</span></td><td>PR #4, #7, #9, #14, #15</td><td><strong>86 tests</strong> của C (60 Unit + 26 PostgreSQL Integration)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 4. UC TO CODE 1-1 -->
+      <section id="t4" class="section-card" data-filter-root="map">
+        <h2>4. Bảng Tra Cứu 1-1: 30 Use Cases -&gt; Endpoint -&gt; Handler -&gt; Domain -&gt; Test</h2>
+        <div class="toolbar">
+          <div class="filter-group" role="group" aria-label="Lọc ánh xạ theo thành viên">
+            <button type="button" class="filter-pill" data-filter-group="map" data-filter-value="all" aria-pressed="true">Tất cả (30 UC)</button>
+            <button type="button" class="filter-pill" data-filter-group="map" data-filter-value="a">A - Khách &amp; Admin nền tảng</button>
+            <button type="button" class="filter-pill" data-filter-group="map" data-filter-value="b">B - Quán, Voucher &amp; Review</button>
+            <button type="button" class="filter-pill" data-filter-group="map" data-filter-value="c">C - Shipper, Timeline &amp; Dispute</button>
+          </div>
+          <input type="search" class="search-input" data-filter-search="map" placeholder="Tra UC01..UC30, Controller, Handler..." aria-label="Tra cứu ánh xạ code">
+        </div>
+        <p class="result-count" data-filter-count="map" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>UC</th><th>Endpoint</th><th>Controller</th><th>Handler</th><th>Domain Method</th><th>Test chính</th><th>TV</th></tr></thead>
+            <tbody>
+              <tr data-filter-item="map" data-tags="a"><td><code>UC01</code></td><td><code>/api/auth/{register/*,login,refresh,logout,me}</code></td><td><code>AuthController</code></td><td><code>Register*</code>, <code>Login*</code>, <code>Refresh*</code>, <code>Logout*</code>, <code>GetCurrentUser*</code></td><td><code>User</code>, <code>RefreshToken</code>, <code>IPasswordHasher</code></td><td><code>AuthHandlersTests</code>, <code>RefreshToken*Tests</code>, <code>PasswordHasherTests</code>, <code>JwtTokenGeneratorTests</code></td><td><span class="badge badge-a">A</span></td></tr>
+              <tr data-filter-item="map" data-tags="a"><td><code>UC02</code></td><td><code>GET /api/restaurants{,/{idOrSlug}/menu,/{idOrSlug}/reviews}</code></td><td><code>RestaurantsController</code></td><td><code>GetRestaurants*</code>, <code>GetMenu*</code>, <code>GetPublicRestaurantReviews*</code></td><td>Lọc quán <code>Approved</code>, <code>Restaurant.BuildSlug()</code>, tìm kiếm, phân trang</td><td><code>CatalogHandlersTests</code>, <code>ReviewAndStatsTests</code>, <code>ApiFlowTests</code></td><td><span class="badge badge-a">A</span></td></tr>
+              <tr data-filter-item="map" data-tags="a"><td><code>UC03-04</code></td><td><code>GET/POST/PUT/DEL /api/cart*</code></td><td><code>CartController</code></td><td><code>Get/Add/Update/Remove/ClearCart*</code></td><td><code>Cart.AddItem/UpdateQuantity/RemoveItem/Clear</code></td><td><code>R1_*</code>, <code>AddCartItem*Tests</code></td><td><span class="badge badge-a">A</span></td></tr>
+              <tr data-filter-item="map" data-tags="a"><td><code>UC05</code></td><td><code>POST /api/orders</code> (201)</td><td><code>OrdersController.Place</code></td><td><code>PlaceOrderCommandHandler</code></td><td><code>Order.CreateFrom()</code>, <code>Voucher.Redeem()</code>, mã R3</td><td><code>R1_*</code>, <code>PlaceOrder*Tests</code>, <code>Phase2FlowTests</code></td><td><span class="badge badge-a">A</span></td></tr>
+              <tr data-filter-item="map" data-tags="a"><td><code>UC06-08</code></td><td><code>GET /orders*</code>, <code>/delivery-code</code>, <code>/cancel</code></td><td><code>OrdersController</code></td><td><code>GetMyOrders*</code>, <code>GetOrder*</code>, <code>GetDeliveryCode*</code>, <code>CancelOrder*</code></td><td><code>GetDeliveryCodeFor()</code>, <code>Cancel()</code></td><td><code>OrderDtoSecurityTests</code>, <code>R1_*</code></td><td><span class="badge badge-a">A</span></td></tr>
+              <tr data-filter-item="map" data-tags="c"><td><code>UC09</code></td><td><code>GET /api/orders/{id}/timeline</code></td><td><code>OrderTimelineController</code></td><td><code>GetOrderTimelineQueryHandler</code></td><td><code>Order.StatusHistories</code>, <code>RecordHistory()</code></td><td><code>OrderTimelineTests</code>, <code>Phase2FlowTests</code></td><td><span class="badge badge-c">C</span></td></tr>
+              <tr data-filter-item="map" data-tags="b"><td><code>UC10-11</code></td><td><code>/api/my-restaurant{/open|/close|/menu*}</code></td><td><code>MyRestaurantController</code></td><td><code>GetMyRestaurant*</code>, <code>SetRestaurantOpen*</code>, <code>*MenuItem*</code></td><td><code>Restaurant.Open/Close/AddMenuItem</code>, <code>MenuItem.*</code></td><td><code>RestaurantDomainTests</code></td><td><span class="badge badge-b">B</span></td></tr>
+              <tr data-filter-item="map" data-tags="b"><td><code>UC12-14</code></td><td><code>/my-restaurant/orders{,/id/accept|reject|ready}</code></td><td><code>MyRestaurantController</code></td><td><code>GetRestaurantOrders*</code>, <code>Accept/Reject/MarkOrderReady*</code></td><td><code>Order.Accept/Reject/MarkReady</code></td><td><code>RestaurantDomainTests</code>, <code>AcceptOrder*Tests</code></td><td><span class="badge badge-b">B</span></td></tr>
+              <tr data-filter-item="map" data-tags="c"><td><code>UC15-16</code></td><td><code>GET /api/shipper/{status,orders,available-orders}</code></td><td><code>ShipperController</code></td><td><code>GetShipperStatus*</code>, <code>GetShipperOrders*</code>, <code>GetAvailableOrders*</code></td><td><code>Shipper.ActiveOrderCount</code>, FIFO cũ nhất trước</td><td><code>GetAvailableOrders*Tests</code></td><td><span class="badge badge-c">C</span></td></tr>
+              <tr data-filter-item="map" data-tags="c"><td><code>UC17</code></td><td><code>POST /api/shipper/orders/{id}/accept</code></td><td><code>ShipperController.Accept</code></td><td><code>AcceptDeliveryCommandHandler</code></td><td><code>Order.AssignShipper()</code>, <code>Shipper.CanAcceptOrder()</code></td><td><code>R2_*</code>, <code>AcceptDelivery*</code>, <code>ApiFlowTests</code></td><td><span class="badge badge-c">C</span></td></tr>
+              <tr data-filter-item="map" data-tags="c"><td><code>UC18</code></td><td><code>POST /api/shipper/orders/{id}/pickup</code></td><td><code>ShipperController.Pickup</code></td><td><code>ConfirmPickupCommandHandler</code></td><td><code>Order.ConfirmPickup()</code></td><td><code>ShipperOrderStateTests</code></td><td><span class="badge badge-c">C</span></td></tr>
+              <tr data-filter-item="map" data-tags="c"><td><code>UC19</code></td><td><code>POST /api/shipper/orders/{id}/{confirm-delivery,fail}</code></td><td><code>ShipperController</code></td><td><code>ConfirmDelivery*</code>, <code>ReportFailure*</code></td><td><code>Order.ConfirmDelivery()</code>, <code>CodeMatches()</code>, <code>ReportFailure()</code></td><td><code>R3_*</code>, <code>ConfirmDelivery*Tests</code>, <code>ShipperOrderStateTests</code></td><td><span class="badge badge-c">C</span></td></tr>
+              <tr data-filter-item="map" data-tags="b"><td><code>UC20-21</code></td><td><code>GET /api/vouchers</code>, <code>/api/my-restaurant/vouchers*</code></td><td><code>VouchersController</code>, <code>MyRestaurantController</code></td><td><code>GetPublicVouchers*</code>, <code>GetMyRestaurantVouchers*</code>, <code>Create/DeactivateVoucher*</code></td><td><code>DiscountPolicy</code> (Strategy), <code>Voucher.Create/ValidateFor/Deactivate</code></td><td><code>VoucherTests</code> (19), <code>Phase2FlowTests</code></td><td><span class="badge badge-b">B</span></td></tr>
+              <tr data-filter-item="map" data-tags="b"><td><code>UC22-23</code></td><td><code>POST /orders/{id}/review</code>, <code>/my-restaurant/{reviews*,stats}</code></td><td><code>OrdersController</code>, <code>MyRestaurantController</code></td><td><code>CreateReview*</code>, <code>ReplyReview*</code>, <code>GetRestaurantStats*</code></td><td><code>Review.Create/Reply</code>, thống kê doanh thu &amp; top món</td><td><code>ReviewAndStatsTests</code> (12), <code>Phase2FlowTests</code></td><td><span class="badge badge-b">B</span></td></tr>
+              <tr data-filter-item="map" data-tags="c"><td><code>UC24-25</code></td><td><code>POST /orders/{id}/dispute</code>, <code>/api/disputes*</code>, <code>/my-restaurant/disputes</code></td><td><code>DisputesController</code>, <code>MyRestaurantController</code></td><td><code>CreateDispute*</code>, <code>GetMyDisputes*</code>, <code>WithdrawDispute*</code>, <code>GetRestaurantDisputes*</code></td><td><code>OrderDispute.Open/Withdraw</code> (trong 24h)</td><td><code>OrderDisputeTests</code> (19), <code>DisputeHandlersTests</code> (6)</td><td><span class="badge badge-c">C</span></td></tr>
+              <tr data-filter-item="map" data-tags="a"><td><code>UC26-27</code></td><td><code>/api/admin/restaurants*</code>, <code>/api/admin/users*</code></td><td><code>AdminController.cs</code></td><td><code>Approve/RejectRestaurant*</code>, <code>Lock/UnlockUser*</code></td><td><code>Restaurant.Approve/Reject</code>, <code>User.Lock/Unlock</code> + thu hồi RefreshToken</td><td><code>AdminTests</code> (8), <code>AdminHandlersTests</code> (4), <code>Phase2FlowTests</code></td><td><span class="badge badge-a">A</span></td></tr>
+              <tr data-filter-item="map" data-tags="b"><td><code>UC28</code></td><td><code>/api/admin/vouchers*</code>, <code>/api/admin/reviews/{id}/{hide,unhide}</code></td><td><code>AdminController.Moderation.cs</code></td><td><code>GetAdminVouchers*</code>, <code>Create/DeactivateVoucher*</code>, <code>ModerateReview*</code></td><td><code>Voucher</code> toàn sàn, <code>Review.Hide/Unhide</code></td><td><code>VoucherTests</code>, <code>ReviewAndStatsTests</code></td><td><span class="badge badge-b">B</span></td></tr>
+              <tr data-filter-item="map" data-tags="c"><td><code>UC29-30</code></td><td><code>/api/admin/disputes*</code>, <code>GET /api/admin/dashboard</code></td><td><code>AdminController.Operations.cs</code></td><td><code>StartReview/Resolve/RejectDispute*</code>, <code>GetAdminDashboard*</code></td><td><code>OrderDispute.StartReview/Resolve/Reject</code> (<code>Version</code> QT11)</td><td><code>OrderDisputeTests</code>, <code>DisputeHandlersTests</code>, <code>Phase2FlowTests</code></td><td><span class="badge badge-c">C</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 5. 193 TESTS -->
+      <section id="t5" class="section-card">
+        <h2>5. Danh Mục 227 Kiểm Thử Tự Động (201 Không Cần DB + 26 PostgreSQL)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Tầng</th><th>File kiểm thử</th><th>Số test</th><th>Phụ trách</th><th>Nội dung chính</th></tr></thead>
+            <tbody>
+              <tr><td>Domain</td><td><code>FoundationTests.cs</code> (3) + <code>GuardAndValidationTests.cs</code> (20) + <code>RefreshTokenTests.cs</code> (5)</td><td><strong>28</strong></td><td><span class="badge badge-a">Khung (A)</span></td><td><code>ActiveStatuses</code> readonly, hằng 99/2/5, Guard, vòng đời <code>RefreshToken</code></td></tr>
+              <tr><td>Domain</td><td><code>R1_OneRestaurantPerOrderTests.cs</code> (9) + <code>AdminTests.cs</code> (8)</td><td><strong>17</strong></td><td><span class="badge badge-a">A - Kiệt</span></td><td>R1 giỏ/đơn, huỷ <code>Pending</code>, duyệt quán <code>QT10</code>, khoá tài khoản <code>QT12</code></td></tr>
+              <tr><td>Domain</td><td><code>RestaurantDomainTests.cs</code> (13) + <code>VoucherTests.cs</code> (19) + <code>ReviewAndStatsTests.cs</code> (12)</td><td><strong>44</strong></td><td><span class="badge badge-b">B - Dũng</span></td><td>Slug không dấu/trùng tên, Menu/Snapshot/Reject, đa hình <code>DiscountPolicy</code> &amp; <code>Voucher</code>, <code>Review</code> &amp; thống kê</td></tr>
+              <tr><td>Domain</td><td><code>R2_*</code> (7) + <code>R3_*</code> (11) + <code>ShipperOrderStateTests</code> (5) + <code>OrderTimelineTests</code> (5) + <code>OrderDisputeTests</code> (19)</td><td><strong>47</strong></td><td><span class="badge badge-c">C - Xoàn</span></td><td>R2 tối đa 2 đơn, R3 mã 6 số, nhật ký trạng thái, máy trạng thái <code>OrderDispute</code></td></tr>
+              <tr><td>Application</td><td><code>AuthHandlersTests</code> (6) + <code>RefreshTokenHandlersTests</code> (8) + <code>CatalogHandlersTests</code> (3) + <code>OrderDtoSecurityTests</code> (1) + <code>AdminHandlersTests</code> (4)</td><td><strong>22</strong></td><td><span class="badge badge-a">A - Kiệt</span></td><td>Đăng ký (chống trùng slug)/đăng nhập/xoay vòng/logout, tìm theo id/slug, reflection <code>OrderDto</code>, Admin khoá user</td></tr>
+              <tr><td>Application</td><td><code>AddCartItemCommandHandlerTests.cs</code> (4) + <code>PlaceOrderCommandHandlerTests.cs</code> (6)</td><td><strong>10</strong></td><td><span class="badge badge-a">A - Kiệt</span></td><td>Mock Moq: giỏ mới, chặn khác quán, <code>replaceCart</code>, đặt đơn &amp; áp voucher</td></tr>
+              <tr><td>Application</td><td><code>AcceptOrderCommandHandlerTests.cs</code></td><td><strong>4</strong></td><td><span class="badge badge-b">B - Dũng</span></td><td>Mock Moq: <code>Pending -&gt; Preparing</code>, chặn quán khác (404), 403</td></tr>
+              <tr><td>Application</td><td><code>GetAvailableOrders*</code> (1) + <code>AcceptDelivery*</code> (4) + <code>ConfirmDelivery*</code> (2) + <code>DisputeHandlersTests</code> (6)</td><td><strong>13</strong></td><td><span class="badge badge-c">C - Xoàn</span></td><td>FIFO, chặn đủ 2 đơn, lưu lượt sai mã, luồng xử lý khiếu nại &amp; phân quyền</td></tr>
+              <tr><td>Infrastructure</td><td><code>JwtTokenGeneratorTests.cs</code> (7) + <code>PasswordHasherTests.cs</code> (9)</td><td><strong>16</strong></td><td><span class="badge badge-a">Khung (A)</span></td><td>Ký/verify HS256, Argon2id PHC &amp; tương thích ngược, validate <code>JwtSettings</code></td></tr>
+              <tr><td>Integration</td><td><code>ApiFlowTests.cs</code> (19) + <code>Phase2FlowTests.cs</code> (7)</td><td><strong>26</strong></td><td><span class="badge badge-c">C - Xoàn</span></td><td>PostgreSQL thật: Full flow, slug &amp; chống trùng slug, 2 race R2 409, Refresh/Logout, RateLimit 429, duyệt quán, khoá user, Voucher, Review, Timeline, race 2 Admin khiếu nại</td></tr>
+              <tr><td><strong>Tổng cộng</strong></td><td><strong>29 lớp kiểm thử (A: 93 · B: 48 · C: 86)</strong></td><td><strong>227</strong></td><td><span class="badge badge-all">A, B, C</span></td><td><strong>201 Unit PASS (Domain 92,01% line / 82,22% branch) + 26 PostgreSQL Integration PASS</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 6. 18 PR ROADMAP -->
+      <section id="t6" class="section-card">
+        <h2>6. Lộ Trình 18 Pull Requests Cân Đều (A = 6 · B = 6 · C = 6)</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>PR</th><th>Mốc</th><th>Nhánh Git</th><th>Đẩy</th><th>Duyệt</th><th>Nội dung tóm tắt</th><th>Tests xanh</th></tr></thead>
+            <tbody>
+              <tr><td>Init</td><td>Mốc 1</td><td><code>main</code></td><td><span class="badge badge-a">A</span></td><td>-</td><td>Solution, <code>.editorconfig</code>, Docker, CI (+Coverage Artifact) -&gt; bật Branch Protection</td><td>-</td></tr>
+              <tr><td><strong>PR #1</strong></td><td>Mốc 1</td><td><code>feat/foundation-core</code></td><td><span class="badge badge-a">A</span></td><td>B, C</td><td>Khung 4 tầng, Argon2id, JWT + Refresh Rotation, RateLimit 429, Auto-DI, Scalar</td><td><strong>43</strong></td></tr>
+              <tr><td><strong>PR #2</strong></td><td>Mốc 2</td><td><code>feat/customer-domain</code></td><td><span class="badge badge-a">A</span></td><td>B</td><td><code>Cart</code>, <code>Order.Customer</code>, <code>TestData.Customer</code>, <code>R1_*Tests</code> (+9)</td><td><strong>43</strong></td></tr>
+              <tr><td><strong>PR #3</strong></td><td>Mốc 2</td><td><code>feat/restaurant-domain</code></td><td><span class="badge badge-b">B</span></td><td>C</td><td><code>MenuItem</code>, <code>Order.Restaurant</code>, <code>TestData.Restaurant</code>, <code>RestaurantDomainTests</code> (+7)</td><td><strong>50</strong></td></tr>
+              <tr><td><strong>PR #4</strong></td><td>Mốc 2</td><td><code>feat/shipper-domain</code></td><td><span class="badge badge-c">C</span></td><td>B</td><td><code>Shipper</code>, <code>Order.Shipper</code>, <code>TestData.Shipper</code>, <code>R2/R3/State</code> (+22)</td><td><strong>72</strong></td></tr>
+              <tr><td><strong>PR #5</strong></td><td>Mốc 3</td><td><code>feat/customer-api</code></td><td><span class="badge badge-a">A</span></td><td>B</td><td><code>Application/Customers</code> + 3 Controllers + 6 Handler tests</td><td><strong>78</strong></td></tr>
+              <tr><td><strong>PR #6</strong></td><td>Mốc 3</td><td><code>feat/restaurant-api</code></td><td><span class="badge badge-b">B</span></td><td>C</td><td><code>Application/Restaurants</code> + <code>MyRestaurantController</code> + 4 Handler tests</td><td><strong>82</strong></td></tr>
+              <tr><td><strong>PR #7</strong></td><td>Mốc 3</td><td><code>feat/shipper-api</code></td><td><span class="badge badge-c">C</span></td><td>A</td><td><code>Application/Shippers</code> + <code>ShipperController</code> + 7 Handler tests</td><td><strong>89</strong></td></tr>
+              <tr><td><strong>PR #8</strong></td><td>Mốc 3</td><td><code>feat/e2e-demo-script</code></td><td><span class="badge badge-b">B</span></td><td>A</td><td><code>scripts/demo-flow.ps1</code> (E2E giai đoạn 1) + <code>FoodHub.API.http</code></td><td><strong>89 + E2E</strong></td></tr>
+              <tr><td><strong>PR #9</strong></td><td>Mốc 3</td><td><code>feat/integration-tests</code></td><td><span class="badge badge-c">C</span></td><td>A</td><td><code>Integration/ApiFlowTests.cs</code> (+18 tests PostgreSQL thật) -&gt; chốt GĐ1</td><td><strong>107</strong></td></tr>
+              <tr><td><strong>PR #10</strong></td><td>Mốc 4</td><td><code>feat/a-admin-domain</code></td><td><span class="badge badge-a">A</span></td><td>B</td><td><code>Admin</code> (TPH), <code>User.Lock/Unlock</code>, <code>Restaurant.Approve/Reject</code>, EF 13 bảng + <code>AdminTests</code> (+8)</td><td><strong>115</strong></td></tr>
+              <tr><td><strong>PR #11</strong></td><td>Mốc 4</td><td><code>feat/a-admin-api</code></td><td><span class="badge badge-a">A</span></td><td>C</td><td><code>AdminHandlers</code>, <code>AdminController.cs</code>, chặn token khoá, áp voucher đặt đơn nguyên tử (+8)</td><td><strong>123</strong></td></tr>
+              <tr><td><strong>PR #12</strong></td><td>Mốc 4</td><td><code>feat/b-voucher-domain</code></td><td><span class="badge badge-b">B</span></td><td>A</td><td><code>DiscountPolicy</code> (Strategy/Template/Factory), <code>Voucher</code>, <code>VoucherUsage</code>, <code>Review</code> + <code>VoucherTests</code> (+20)</td><td><strong>143</strong></td></tr>
+              <tr><td><strong>PR #13</strong></td><td>Mốc 4</td><td><code>feat/b-voucher-review-api</code></td><td><span class="badge badge-b">B</span></td><td>C</td><td><code>Vouchers/*</code>, <code>Reviews/*</code>, <code>GetRestaurantStats</code>, <code>AdminController.Moderation.cs</code>, E2E 151 bước (+12)</td><td><strong>155 + E2E</strong></td></tr>
+              <tr><td><strong>PR #14</strong></td><td>Mốc 4</td><td><code>feat/c-timeline</code></td><td><span class="badge badge-c">C</span></td><td>A</td><td><code>OrderStatusHistory</code>, <code>GetOrderTimelineQuery</code>, <code>OrderTimelineController</code> (+6)</td><td><strong>161</strong></td></tr>
+              <tr><td><strong>PR #15</strong></td><td>Mốc 4</td><td><code>feat/c-dispute-dashboard</code></td><td><span class="badge badge-c">C</span></td><td>B</td><td><code>OrderDispute</code> (5 trạng thái, <code>Version</code>), <code>DisputesController</code>, <code>AdminController.Operations.cs</code>, Dashboard, <code>Phase2FlowTests</code>, bổ sung slug tests -&gt; chốt 227</td><td><strong>227</strong></td></tr>
+              <tr><td><strong>PR #16-18</strong></td><td>Mốc 5</td><td><code>docs/{a|b|c}-report</code></td><td><span class="badge badge-all">A, B, C</span></td><td>Đổi chéo</td><td>Báo cáo HTML IN4211, 13 sơ đồ trắng đen, Slide, Video demo -&gt; Tag <code>v1.0</code></td><td><strong>227 + v1.0</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 7. 108 ATOMIC COMMITS -->
+      <section id="t7" class="section-card" data-filter-root="commits">
+        <h2>7. Kịch Bản 108 Atomic Commits Chi Tiết (~126 Tổng Commits Gồm Merge)</h2>
+        <p>Lọc theo thành viên hoặc Mốc 1-5 để thấy đúng nhịp commit của riêng mình (bấm nút <strong>Copy lệnh</strong> để sao chép thẳng <code>git commit -m "..."</code>):</p>
+        <div class="toolbar">
+          <div class="filter-group" role="group" aria-label="Lọc 108 commits theo thành viên và mốc">
+            <button type="button" class="filter-pill" data-filter-group="commits" data-filter-value="all" aria-pressed="true">Tất cả (108)</button>
+            <button type="button" class="filter-pill" data-filter-group="commits" data-filter-value="a">A - Kiệt (41)</button>
+            <button type="button" class="filter-pill" data-filter-group="commits" data-filter-value="b">B - Dũng (32)</button>
+            <button type="button" class="filter-pill" data-filter-group="commits" data-filter-value="c">C - Xoàn (35)</button>
+            <button type="button" class="filter-pill" data-filter-group="commits" data-filter-value="m1">Mốc 1</button>
+            <button type="button" class="filter-pill" data-filter-group="commits" data-filter-value="m2">Mốc 2</button>
+            <button type="button" class="filter-pill" data-filter-group="commits" data-filter-value="m3">Mốc 3</button>
+            <button type="button" class="filter-pill" data-filter-group="commits" data-filter-value="m4">Mốc 4</button>
+            <button type="button" class="filter-pill" data-filter-group="commits" data-filter-value="m5">Mốc 5</button>
+          </div>
+          <input type="search" class="search-input" data-filter-search="commits" placeholder="Tìm commit, nhánh..." aria-label="Tìm trong 108 commits">
+        </div>
+        <p class="result-count" data-filter-count="commits" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Mốc</th><th>TV</th><th>Nhánh Git</th><th>Commit message chuẩn Conventional Commits</th><th>Thao tác</th></tr></thead>
+            <tbody id="atomic-commits-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="page-footer">
+    <span>FoodHub OOSD · 03. Quy tắc nhóm &amp; 108 Atomic Commits</span>
+    <span><a href="bao-cao-foodhub.html">&lt;- Báo cáo IN4211</a> · <a href="04-checklist.html">Tiếp: Checklist 62 việc -&gt;</a></span>
+  </footer>
+
+  <script>
+    (function () {
+      const COMMITS = [
+        [1,"Mốc 1","m1","a","main","chore(init): create FoodHub.slnx and 4-layer Clean Architecture projects"],
+        [2,"Mốc 1","m1","a","main","chore(ci): add .editorconfig, .gitignore and GitHub Actions workflow with coverage artifact"],
+        [3,"Mốc 1","m1","a","feat/foundation-core","feat(domain): add Guard, DomainException, User hierarchy and RefreshToken entity"],
+        [4,"Mốc 1","m1","a","feat/foundation-core","feat(domain): add Restaurant, CartItem, OrderItem, partial Order skeleton and repository interfaces"],
+        [5,"Mốc 1","m1","a","feat/foundation-core","feat(infra): add FoodHubDbContext with Order and Shipper Version concurrency tokens"],
+        [6,"Mốc 1","m1","a","feat/foundation-core","feat(infra): add EF Core TPH entity configurations for base PostgreSQL tables"],
+        [7,"Mốc 1","m1","a","feat/foundation-core","feat(infra): implement PostgreSQL repositories and DbSeeder sample accounts"],
+        [8,"Mốc 1","m1","a","feat/foundation-core","feat(security): add Argon2id PasswordHasher, HS256 JwtTokenGenerator (15m) and SHA-256 RefreshToken"],
+        [9,"Mốc 1","m1","a","feat/foundation-core","feat(auth): add Register, Login, Refresh rotation, Logout, GetCurrentUser handlers and shared DTOs"],
+        [10,"Mốc 1","m1","a","feat/foundation-core","feat(api): add AuthController (7 API), RateLimiting 429, ExceptionHandler, Auto-DI and Scalar UI"],
+        [11,"Mốc 1","m1","a","feat/foundation-core","chore(docker): add multi-stage Dockerfile, docker-compose Postgres 16 and .env.example"],
+        [12,"Mốc 1","m1","a","feat/foundation-core","test(foundation): add 43 base unit tests (Guard, Foundation, RefreshToken, Auth, OrderDtoSecurity, PasswordHasher, JWT)"],
+
+        [13,"Mốc 2","m2","a","feat/customer-domain","feat(domain): implement Cart.AddItem enforcing R1 single-restaurant rule"],
+        [14,"Mốc 2","m2","a","feat/customer-domain","feat(domain): add Cart.UpdateQuantity, RemoveItem and Clear"],
+        [15,"Mốc 2","m2","a","feat/customer-domain","feat(domain): implement Order.CreateFrom with R1 guard, snapshot items and R3 6-digit code"],
+        [16,"Mốc 2","m2","a","feat/customer-domain","feat(domain): add Order.Cancel and Order.GetDeliveryCodeFor in Order.Customer"],
+        [17,"Mốc 2","m2","a","feat/customer-domain","test(domain): add TestData.Customer and 9 R1/Cancel/OrderDto JSON unit tests"],
+        [18,"Mốc 2","m2","a","feat/customer-domain","refactor(domain): refine R1 error messages after PR #2 review"],
+        [19,"Mốc 2","m2","b","feat/restaurant-domain","feat(domain): implement MenuItem.Update, Hide and Show with price guard"],
+        [20,"Mốc 2","m2","b","feat/restaurant-domain","feat(domain): implement Order.Accept and Order.Reject in Order.Restaurant"],
+        [21,"Mốc 2","m2","b","feat/restaurant-domain","feat(domain): implement Order.MarkReady transition (Preparing -> ReadyForPickup)"],
+        [22,"Mốc 2","m2","b","feat/restaurant-domain","test(domain): add TestData.Restaurant and MenuItem/Snapshot tests"],
+        [23,"Mốc 2","m2","b","feat/restaurant-domain","test(domain): add Order state and Reject validation tests in RestaurantDomainTests"],
+        [24,"Mốc 2","m2","b","feat/restaurant-domain","refactor(domain): validate Reject reason before mutating status in Order.Restaurant"],
+        [25,"Mốc 2","m2","c","feat/shipper-domain","feat(domain): implement Shipper.CanAcceptOrder and Hold enforcing R2 2-order limit"],
+        [26,"Mốc 2","m2","c","feat/shipper-domain","feat(domain): implement Order.AssignShipper checking status, owner and R2 limit"],
+        [27,"Mốc 2","m2","c","feat/shipper-domain","feat(domain): implement Order.ConfirmPickup (ReadyForPickup -> Delivering)"],
+        [28,"Mốc 2","m2","c","feat/shipper-domain","feat(domain): implement Order.ConfirmDelivery with FixedTimeEquals and 5-attempt lockout (R3)"],
+        [29,"Mốc 2","m2","c","feat/shipper-domain","feat(domain): implement Order.ReportFailure freeing shipper R2 slot"],
+        [30,"Mốc 2","m2","c","feat/shipper-domain","test(domain): add TestData.Shipper and 7 R2_ShipperLimitTests"],
+        [31,"Mốc 2","m2","c","feat/shipper-domain","test(domain): add 11 R3_DeliveryCodeTests including non-6-digit format guard"],
+        [32,"Mốc 2","m2","c","feat/shipper-domain","test(domain): add ShipperOrderStateTests covering full Pending-to-Delivered flow"],
+
+        [33,"Mốc 3","m3","a","feat/customer-api","feat(app): add CustomerAccess helper and restaurant catalog queries (UC02)"],
+        [34,"Mốc 3","m3","a","feat/customer-api","feat(app): add cart DTOs and Get/Add/Update/Remove/Clear cart handlers (UC03-UC04)"],
+        [35,"Mốc 3","m3","a","feat/customer-api","feat(app): add PlaceOrderCommandHandler with R1/R3 and cart clear (UC05)"],
+        [36,"Mốc 3","m3","a","feat/customer-api","feat(app): add GetMyOrders, GetOrder, GetDeliveryCode and CancelOrder handlers (UC06-UC08)"],
+        [37,"Mốc 3","m3","a","feat/customer-api","feat(api): add RestaurantsController and CartController with typed ActionResult"],
+        [38,"Mốc 3","m3","a","feat/customer-api","feat(api): add OrdersController returning 201 Created on order placement"],
+        [39,"Mốc 3","m3","a","feat/customer-api","test(app): add 4 AddCartItemCommandHandlerTests using Moq"],
+        [40,"Mốc 3","m3","a","feat/customer-api","test(app): add PlaceOrderCommandHandlerTests using Moq"],
+        [41,"Mốc 3","m3","a","feat/customer-api","refactor(api): add OpenAPI endpoint summaries for customer routes"],
+        [42,"Mốc 3","m3","a","feat/customer-api","fix(app): ensure GetMyOrders sorts newest first after PR #5 review"],
+        [43,"Mốc 3","m3","b","feat/restaurant-api","feat(app): add OwnerAccess helper, RestaurantDtos and GetMyRestaurant/Open/Close handlers (UC10)"],
+        [44,"Mốc 3","m3","b","feat/restaurant-api","feat(app): add AddMenuItem, UpdateMenuItem and SetMenuItemAvailability handlers (UC11)"],
+        [45,"Mốc 3","m3","b","feat/restaurant-api","feat(app): add GetRestaurantOrders, Accept, Reject and MarkReady handlers (UC12-UC14)"],
+        [46,"Mốc 3","m3","b","feat/restaurant-api","feat(api): add MyRestaurantController with RestaurantOwner endpoints"],
+        [47,"Mốc 3","m3","b","feat/restaurant-api","test(app): add 4 AcceptOrderCommandHandlerTests covering 403/404 and invalid status"],
+        [48,"Mốc 3","m3","b","feat/restaurant-api","refactor(api): standardize MyRestaurantController summaries for Scalar UI"],
+        [49,"Mốc 3","m3","b","feat/e2e-demo-script","test(http): add FoodHub.API.http step-by-step REST Client walkthrough"],
+        [50,"Mốc 3","m3","b","feat/e2e-demo-script","test(e2e): add Auth, Catalog and R1 checks to scripts/demo-flow.ps1"],
+        [51,"Mốc 3","m3","b","feat/e2e-demo-script","test(e2e): add Restaurant, R2 limit and R3 6-digit code flow to scripts/demo-flow.ps1"],
+        [52,"Mốc 3","m3","b","feat/e2e-demo-script","test(e2e): add dual-shipper 409 and Refresh rotation/logout checks in demo-flow.ps1"],
+        [53,"Mốc 3","m3","b","feat/e2e-demo-script","docs(e2e): update README demo-flow and Scalar UI usage notes"],
+        [54,"Mốc 3","m3","c","feat/shipper-api","feat(app): add ShipperAccess, GetShipperStatus and GetAvailableOrders handlers (UC15-UC16)"],
+        [55,"Mốc 3","m3","c","feat/shipper-api","feat(app): add GetShipperOrders, AcceptDelivery and ConfirmPickup handlers (UC17-UC18)"],
+        [56,"Mốc 3","m3","c","feat/shipper-api","feat(app): add ConfirmDelivery (persisting failed attempts) and ReportFailure handlers (UC19)"],
+        [57,"Mốc 3","m3","c","feat/shipper-api","feat(api): add ShipperController with 7 Shipper endpoints"],
+        [58,"Mốc 3","m3","c","feat/shipper-api","test(app): add GetAvailableOrdersQueryHandlerTests and 4 AcceptDeliveryCommandHandlerTests"],
+        [59,"Mốc 3","m3","c","feat/shipper-api","test(app): add 2 ConfirmDeliveryCommandHandlerTests verifying DB persistence on wrong code"],
+        [60,"Mốc 3","m3","c","feat/shipper-api","refactor(api): add R2/R3 descriptions on ShipperController endpoints"],
+        [61,"Mốc 3","m3","c","feat/integration-tests","test(integration): add FoodHubApiFactory with disposable PostgreSQL test DB"],
+        [62,"Mốc 3","m3","c","feat/integration-tests","test(integration): add FullFlow_PlaceOrderToDelivered end-to-end HTTP test"],
+        [63,"Mốc 3","m3","c","feat/integration-tests","test(integration): add 2 concurrent R2 race-condition tests expecting HTTP 409"],
+        [64,"Mốc 3","m3","c","feat/integration-tests","test(integration): add JWT 401/403 security and legacy-header rejection tests"],
+        [65,"Mốc 3","m3","c","feat/integration-tests","test(integration): add Refresh rotation/reuse, Logout, RateLimit 429 and CORS/Production guard tests"],
+        [66,"Mốc 3","m3","c","feat/integration-tests","chore(ci): verify FOODHUB_TEST_CONNECTION and XPlat Code Coverage artifact upload"],
+
+        [67,"Mốc 4","m4","a","feat/a-admin-domain","feat(domain): add Admin TPH subclass, User.Lock/Unlock and CANNOT_LOCK_ADMIN guard (QT12)"],
+        [68,"Mốc 4","m4","a","feat/a-admin-domain","feat(domain): add RestaurantApprovalStatus and Restaurant.Approve/Reject guards (QT10)"],
+        [69,"Mốc 4","m4","a","feat/a-admin-domain","feat(infra): extend EF Core to 13 PostgreSQL tables with Version on Voucher and OrderDispute"],
+        [70,"Mốc 4","m4","a","feat/a-admin-domain","test(domain): add 8 AdminTests covering Lock/Unlock and PendingApproval workflow"],
+        [71,"Mốc 4","m4","a","feat/a-admin-api","feat(app): add AdminHandlers for restaurant approval and user lock revoking RefreshTokens (UC26-UC27)"],
+        [72,"Mốc 4","m4","a","feat/a-admin-api","feat(api): add partial AdminController.cs and block locked users immediately in OnTokenValidated"],
+        [73,"Mốc 4","m4","a","feat/a-admin-api","feat(app): integrate optional voucher redemption and snapshot discount into PlaceOrderCommandHandler"],
+        [74,"Mốc 4","m4","a","feat/a-admin-api","test(app): add 4 AdminHandlersTests and 3 PlaceOrder voucher unit tests"],
+
+        [75,"Mốc 4","m4","b","feat/b-voucher-domain","feat(domain): implement DiscountPolicy using Strategy, Template Method and Factory patterns"],
+        [76,"Mốc 4","m4","b","feat/b-voucher-domain","feat(domain): implement Voucher and VoucherUsage entities enforcing QT09 single-use and caps"],
+        [77,"Mốc 4","m4","b","feat/b-voucher-domain","feat(domain): implement Review entity (Delivered-only, 1-5 stars, single reply, Admin hide)"],
+        [78,"Mốc 4","m4","b","feat/b-voucher-domain","test(domain): add 19 VoucherTests including DiscountPolicy polymorphism checks"],
+        [79,"Mốc 4","m4","b","feat/b-voucher-review-api","feat(app): add VoucherHandlers, ReviewHandlers and GetRestaurantStatsQueryHandler (UC20-UC23)"],
+        [80,"Mốc 4","m4","b","feat/b-voucher-review-api","feat(api): add VouchersController, partial AdminController.Moderation.cs and restaurant search/rating"],
+        [81,"Mốc 4","m4","b","feat/b-voucher-review-api","test(domain): add 12 ReviewAndStatsTests and 1 RestaurantDomain regression test"],
+        [82,"Mốc 4","m4","b","feat/b-voucher-review-api","test(e2e): expand scripts/demo-flow.ps1 to 151 checks covering Admin, Voucher, Review, Timeline and Dispute"],
+        [83,"Mốc 4","m4","b","feat/b-voucher-review-api","test(http): update FoodHub.API.http with Phase 2 Admin, Voucher, Review and Dispute requests"],
+        [84,"Mốc 4","m4","b","feat/b-voucher-review-api","fix(domain): ensure Review.Hide validates non-blank reason before setting IsHidden"],
+
+        [85,"Mốc 4","m4","c","feat/c-timeline","feat(domain): add OrderStatusHistory entity and RecordHistory hooks across Order transitions"],
+        [86,"Mốc 4","m4","c","feat/c-timeline","feat(app): add GetOrderTimelineQueryHandler enforcing 4-role access isolation (UC09)"],
+        [87,"Mốc 4","m4","c","feat/c-timeline","feat(api): add OrderTimelineController and 4 OrderTimelineTests"],
+        [88,"Mốc 4","m4","c","feat/c-dispute-dashboard","feat(domain): implement OrderDispute 5-state machine (24h window, refund <= orderTotal, QT11)"],
+        [89,"Mốc 4","m4","c","feat/c-dispute-dashboard","feat(app): add DisputeHandlers and GetAdminDashboardQueryHandler (UC24-UC25, UC29-UC30)"],
+        [90,"Mốc 4","m4","c","feat/c-dispute-dashboard","feat(api): add DisputesController and partial AdminController.Operations.cs"],
+        [91,"Mốc 4","m4","c","feat/c-dispute-dashboard","test(domain): add 17 OrderDisputeTests and 1 ShipperOrderState regression test"],
+        [92,"Mốc 4","m4","c","feat/c-dispute-dashboard","test(app): add 6 DisputeHandlersTests covering IDOR, role isolation and transitions"],
+        [93,"Mốc 4","m4","c","feat/c-dispute-dashboard","test(integration): add Phase2FlowTests and slug route/uniqueness integration tests (227 total)"],
+        [94,"Mốc 4","m4","c","feat/c-dispute-dashboard","fix(security): upgrade vulnerable NuGet transitive package to eliminate NU1903 warnings"],
+
+        [95,"Mốc 5","m5","a","docs/a-report","docs(uml): add monochrome 5-module BFD and stick-figure Use Case diagram with Admin"],
+        [96,"Mốc 5","m5","a","docs/a-report","docs(srs): add Chapter 1 (12 QT, 3 extensions), UC01-UC08 and UC26-UC27 specs"],
+        [97,"Mốc 5","m5","a","docs/a-report","docs(report): write Section 3.1 Auth/Admin lock and Chapter 5 18-PR workflow"],
+        [98,"Mốc 5","m5","a","docs/a-report","docs(html): update index.html portal, README.md and clean-clone handover checklist"],
+        [99,"Mốc 5","m5","b","docs/b-report","docs(uml): add monochrome Domain Class Diagram (DiscountPolicy, OrderDispute) and 13-table ERD"],
+        [100,"Mốc 5","m5","b","docs/b-report","docs(ooad): write Section 2.3 SOLID & Patterns (Strategy, Template Method, State, Factory)"],
+        [101,"Mốc 5","m5","b","docs/b-report","docs(srs): add UC10-UC14, UC20-UC23, UC28 specs, 67-API contract and SD2 diagram"],
+        [102,"Mốc 5","m5","b","docs/b-report","docs(slides): finalize 12-15 defense slides and interactive 62-task checklist"],
+        [103,"Mốc 5","m5","c","docs/c-report","docs(uml): add 2 monochrome State Diagrams (OrderStatus, OrderDispute) and SD3-SD6"],
+        [104,"Mốc 5","m5","c","docs/c-report","docs(srs): add UC09, UC15-UC19, UC24-UC25, UC29-UC30 and 45-code Error Catalog"],
+        [105,"Mốc 5","m5","c","docs/c-report","docs(test): write Chapter 4 verification matrix (227 tests, Domain 92.01%, 151/151 E2E)"],
+        [106,"Mốc 5","m5","c","docs/c-report","docs(qa): cross-check Word <-> HTML <-> Excel <-> Code symbol consistency (0 stale metrics)"],
+        [107,"Mốc 5","m5","a","main","docs(release): verify <= 15-page Word main body, 0 banned Unicode glyphs and 0 broken links"],
+        [108,"Mốc 5","m5","c","main","chore(release): record Scalar UI backup demo video and prepare v1.0 release tag"]
+      ];
+
+      const badgeMap = {
+        a: '<span class="badge badge-a">A</span>',
+        b: '<span class="badge badge-b">B</span>',
+        c: '<span class="badge badge-c">C</span>'
+      };
+      const tbody = document.getElementById("atomic-commits-body");
+      tbody.innerHTML = COMMITS.map(([num, mLabel, mTag, member, branch, msg]) => {
+        const escaped = msg.replace(/"/g, "&quot;");
+        const cmd = `git commit -m &quot;${escaped}&quot;`;
+        return `<tr data-filter-item="commits" data-tags="${member} ${mTag}">
+          <td><strong>#${num}</strong></td>
+          <td>${mLabel}</td>
+          <td>${badgeMap[member]}</td>
+          <td><code>${branch}</code></td>
+          <td><code>${msg}</code></td>
+          <td><button type="button" class="btn btn-sm" data-copy data-copy-text="${cmd}">Copy lệnh</button></td>
+        </tr>`;
+      }).join("");
+    })();
+  </script>
+  <script src="assets/docs.js"></script>
+</body>
+</html>
