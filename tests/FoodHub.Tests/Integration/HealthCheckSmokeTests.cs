@@ -1,13 +1,26 @@
 using System.Net;
 using FluentAssertions;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace FoodHub.Tests.Integration;
 
-/// <summary>
-/// Kiểm thử tích hợp khởi tạo khung (Init): kiểm chứng API khởi động và /healthz trả 200 OK trên CI.
-/// </summary>
-public class HealthCheckSmokeTests(WebApplicationFactory<Program> factory) : IClassFixture<WebApplicationFactory<Program>>
+public sealed class HealthCheckApiFactory : WebApplicationFactory<Program>
+{
+    private const string TestJwtSecret = "FoodHub-Dev-Only-Jwt-Signing-Key-Change-In-Production-2026!";
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Development");
+        builder.UseSetting("Jwt:SecretKey", TestJwtSecret);
+
+        var testConnection = Environment.GetEnvironmentVariable("FOODHUB_TEST_CONNECTION");
+        if (!string.IsNullOrWhiteSpace(testConnection))
+            builder.UseSetting("ConnectionStrings:FoodHub", testConnection);
+    }
+}
+
+public class HealthCheckSmokeTests(HealthCheckApiFactory factory) : IClassFixture<HealthCheckApiFactory>
 {
     [Fact]
     public async Task Healthz_ReturnsOk()
